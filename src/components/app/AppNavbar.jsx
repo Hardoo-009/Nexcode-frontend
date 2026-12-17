@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router';
-import { ChevronDown, LogOut, Moon, Shield, Sun } from 'lucide-react';
+import { ArrowLeft, ChevronDown, LogOut, Moon, Shield, Sun } from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
 import Badge from '../landing/Badge';
 import Container from '../landing/Container';
 
-export default function AppNavbar({ user, onLogout, fullWidth = false }) {
+export default function AppNavbar({
+  user,
+  onLogout,
+  fullWidth = false,
+  compact = false,
+  backTo,
+  backLabel = 'All Problems',
+  breadcrumb,
+}) {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef(null);
@@ -51,12 +59,16 @@ export default function AppNavbar({ user, onLogout, fullWidth = false }) {
   ];
 
   const innerContent = (
-    <div className="flex h-16 items-center justify-between gap-4">
-      {/* Left Group: Wordmark + Primary Nav */}
-      <div className="flex items-center gap-6">
+    <div
+      className={`flex items-center justify-between gap-4 ${
+        compact ? 'h-[52px]' : 'h-16'
+      }`}
+    >
+      {/* Left Group: Wordmark + Primary Nav or Workspace Back/Breadcrumb */}
+      <div className="flex min-w-0 items-center gap-3 md:gap-4">
         <Link
           to="/problems"
-          className="inline-flex items-center gap-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-text"
+          className="inline-flex shrink-0 items-center gap-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-text"
         >
           <span
             aria-hidden="true"
@@ -65,41 +77,69 @@ export default function AppNavbar({ user, onLogout, fullWidth = false }) {
           <span>Nexcode</span>
         </Link>
 
-        <nav aria-label="Workspace navigation" className="flex items-center gap-1">
-          <NavLink
-            to="/problems"
-            className={({ isActive }) =>
-              `relative rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${
-                isActive
-                  ? 'bg-surface-elevated text-text'
-                  : 'text-text-muted hover:bg-surface hover:text-text'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <span className="inline-flex items-center gap-2">
-                <span>Problems</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-accent"
-                  />
-                )}
-              </span>
+        {backTo ? (
+          <>
+            <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+            <Link
+              to={backTo}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-[13px] font-medium text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{backLabel}</span>
+            </Link>
+            {breadcrumb && (
+              <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
+                <span aria-hidden="true" className="text-border-hover">
+                  /
+                </span>
+                <span className="max-w-[260px] truncate text-[13px] font-medium text-text">
+                  {breadcrumb}
+                </span>
+              </div>
             )}
-          </NavLink>
-        </nav>
+          </>
+        ) : (
+          <nav
+            aria-label="Workspace navigation"
+            className="ml-2 flex items-center gap-1"
+          >
+            <NavLink
+              to="/problems"
+              className={({ isActive }) =>
+                `relative rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${
+                  isActive
+                    ? 'bg-surface-elevated text-text'
+                    : 'text-text-muted hover:bg-surface hover:text-text'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <span className="inline-flex items-center gap-2">
+                  <span>Problems</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-accent"
+                    />
+                  )}
+                </span>
+              )}
+            </NavLink>
+          </nav>
+        )}
       </div>
 
       {/* Right Group: Theme Toggle + User Dropdown */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2.5">
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={
             theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
           }
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated hover:text-text"
+          className={`inline-flex cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated hover:text-text ${
+            compact ? 'h-9 w-9' : 'h-10 w-10'
+          }`}
         >
           {theme === 'dark' ? (
             <Sun className="h-4 w-4" aria-hidden="true" />
@@ -116,7 +156,9 @@ export default function AppNavbar({ user, onLogout, fullWidth = false }) {
             aria-haspopup="menu"
             aria-controls="app-user-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-medium text-text transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated"
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-medium text-text transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated ${
+              compact ? 'h-9' : 'h-10'
+            }`}
           >
             <span className="max-w-[120px] truncate">
               {user?.firstName || 'Account'}
@@ -195,7 +237,7 @@ export default function AppNavbar({ user, onLogout, fullWidth = false }) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/95">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/95 [[data-nexcode-theme='light']_&]:bg-[#ffffff]/95">
       {fullWidth ? (
         <div className="w-full px-5 md:px-8">{innerContent}</div>
       ) : (

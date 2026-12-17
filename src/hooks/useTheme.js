@@ -30,6 +30,22 @@ export default function useTheme() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const observer = new MutationObserver(() => {
+      const next =
+        document.documentElement.getAttribute('data-nexcode-theme') === 'light'
+          ? 'light'
+          : 'dark';
+      setTheme((prev) => (prev === next ? prev : next));
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-nexcode-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);

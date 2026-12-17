@@ -9,7 +9,10 @@ function ChatMessage({ message, onApplyCode }) {
 
   if (message.role === 'error') {
     return (
-      <div className="rounded-xl border border-error/20 bg-error/10 p-3 text-sm text-error">
+      <div
+        role="alert"
+        className="rounded-[8px] border border-danger/30 bg-danger/12 px-3.5 py-3 text-sm text-danger"
+      >
         {content}
       </div>
     );
@@ -17,7 +20,7 @@ function ChatMessage({ message, onApplyCode }) {
 
   if (message.role === 'user') {
     return (
-      <div className="whitespace-pre-wrap wrap-break-word text-sm leading-7">
+      <div className="whitespace-pre-wrap wrap-break-word text-[14px] leading-[1.6] text-text">
         {content}
       </div>
     );
@@ -29,19 +32,19 @@ function ChatMessage({ message, onApplyCode }) {
 
   return (
     <div
-      className="text-sm leading-7 wrap-break-word
-      [&_h1]:text-xl [&_h1]:font-bold [&_h1]:my-4
-      [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:my-3
-      [&_h3]:font-semibold [&_h3]:my-3
+      className="text-[14px] leading-[1.65] text-text wrap-break-word
+      [&_h1]:my-3 [&_h1]:font-display [&_h1]:text-[17px] [&_h1]:font-semibold
+      [&_h2]:my-2.5 [&_h2]:font-display [&_h2]:text-[15px] [&_h2]:font-semibold
+      [&_h3]:my-2 [&_h3]:font-display [&_h3]:text-[14px] [&_h3]:font-semibold
       [&_p]:my-2
-      [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3
-      [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3
+      [&_ul]:my-2.5 [&_ul]:list-disc [&_ul]:pl-5
+      [&_ol]:my-2.5 [&_ol]:list-decimal [&_ol]:pl-5
       [&_li]:my-1
-      [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:text-base-content/70
-      [&_a]:text-primary [&_a]:underline
-      [&_table]:w-full [&_table]:text-sm
-      [&_th]:bg-base-300 [&_th]:p-2
-      [&_td]:border-t [&_td]:border-base-300 [&_td]:p-2
+      [&_blockquote]:border-l-2 [&_blockquote]:border-accent [&_blockquote]:pl-3.5 [&_blockquote]:text-text-muted
+      [&_a]:text-accent [&_a]:underline [&_a:hover]:text-accent-hover
+      [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs
+      [&_th]:border-b [&_th]:border-[#1e2d40] [&_th]:bg-[#111c2b] [&_th]:p-2 [&_th]:text-left [&_th]:font-mono [[data-nexcode-theme='light']_&]:[&_th]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:[&_th]:bg-[#f8fafc]
+      [&_td]:border-t [&_td]:border-[#1e2d40] [&_td]:p-2 [[data-nexcode-theme='light']_&]:[&_td]:border-[#d8e0ea]
     "
     >
       <ReactMarkdown
@@ -75,7 +78,8 @@ function ChatMessage({ message, onApplyCode }) {
             if (isInline) {
               return (
                 <code
-                  className="rounded-md bg-base-300 px-1.5 py-0.5 text-primary font-mono text-[0.9em]"
+                  style={{ fontVariantLigatures: 'none' }}
+                  className="rounded-[4px] border border-[#1e2d40] bg-[#111c2b] px-1.5 py-0.5 font-mono text-[12.5px] text-[#e2e8f0] [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#f8fafc] [[data-nexcode-theme='light']_&]:text-[#0f172a]"
                   {...props}
                 >
                   {children}
@@ -84,7 +88,11 @@ function ChatMessage({ message, onApplyCode }) {
             }
 
             return (
-              <code className={className} {...props}>
+              <code
+                style={{ fontVariantLigatures: 'none' }}
+                className={className}
+                {...props}
+              >
                 {children}
               </code>
             );
