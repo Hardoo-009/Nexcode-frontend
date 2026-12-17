@@ -67,9 +67,14 @@ const authSlice = createSlice({
     user: null,
     isAuthenticated: false,
     loading: false,
+    isCheckingAuth: true,
     error: null,
   },
-  reducers: {},
+  reducers: {
+    clearAuthError: (state) => {
+      state.error = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       // Register User Cases
@@ -108,17 +113,16 @@ const authSlice = createSlice({
 
       // Check Auth Cases
       .addCase(checkAuth.pending, (state) => {
-        state.loading = true;
+        state.isCheckingAuth = true;
         state.error = null;
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
-        state.loading = false;
+        state.isCheckingAuth = false;
         state.isAuthenticated = !!action.payload;
         state.user = action.payload;
       })
-      .addCase(checkAuth.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || 'Something went wrong';
+      .addCase(checkAuth.rejected, (state) => {
+        state.isCheckingAuth = false;
         state.isAuthenticated = false;
         state.user = null;
       })
@@ -142,5 +146,7 @@ const authSlice = createSlice({
       });
   },
 });
+
+export const { clearAuthError } = authSlice.actions;
 
 export default authSlice.reducer;

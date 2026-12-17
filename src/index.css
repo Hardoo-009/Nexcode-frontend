@@ -1,6 +1,179 @@
 @import 'tailwindcss';
 @plugin "daisyui";
 
+@theme {
+  --color-bg: #09111b;
+  --color-surface: #0f1926;
+  --color-surface-elevated: #162334;
+  --color-border: #1e2e42;
+  --color-border-hover: #2d435e;
+  --color-text: #f2f1ec;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+  --color-accent: #2ac7df;
+  --color-accent-hover: #47d4ea;
+  --color-accent-fg: #09111b;
+  --color-success: #34d399;
+  --color-warning: #f5b841;
+  --color-danger: #f26d6d;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-nexcode-theme='dark'] {
+  --color-bg: #09111b;
+  --color-surface: #0f1926;
+  --color-surface-elevated: #162334;
+  --color-border: #1e2e42;
+  --color-border-hover: #2d435e;
+  --color-text: #f2f1ec;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+  --color-accent: #2ac7df;
+  --color-accent-hover: #47d4ea;
+  --color-accent-fg: #09111b;
+  --color-success: #34d399;
+  --color-warning: #f5b841;
+  --color-danger: #f26d6d;
+}
+
+[data-nexcode-theme='light'] {
+  --color-bg: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #eef2f6;
+  --color-border: #d8e0ea;
+  --color-border-hover: #b8c5d6;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  --color-accent: #0b7485;
+  --color-accent-hover: #085e6c;
+  --color-accent-fg: #ffffff;
+  --color-success: #0f8a5f;
+  --color-warning: #b4690e;
+  --color-danger: #c83333;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    margin: 0;
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.nexcode-landing {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.nexcode-code-window {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+[data-nexcode-theme='light'] .nexcode-code-window {
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+}
+
+.nexcode-code-backlight {
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    rgba(42, 199, 223, 0.06) 0%,
+    transparent 75%
+  );
+}
+
+[data-nexcode-theme='light'] .nexcode-code-backlight {
+  display: none;
+}
+
+.nexcode-card-highlight {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-nexcode-theme='light'] .nexcode-card-highlight {
+  box-shadow: none;
+}
+
+::selection {
+  background-color: rgba(42, 199, 223, 0.25);
+  color: var(--color-text);
+}
+
+[data-nexcode-theme='light'] ::selection {
+  background-color: rgba(11, 116, 133, 0.18);
+  color: var(--color-text);
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 0%, #000 0%, transparent 100%);
+}
+
+[data-nexcode-theme='light'] .bg-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.nexcode-skeleton {
+  background-color: var(--color-surface-elevated);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .nexcode-landing {
+    transition: none !important;
+  }
+
+  .nexcode-skeleton {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .typing-dot {
   animation: typing 1.2s infinite ease-in-out;
 }

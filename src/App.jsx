@@ -1,7 +1,8 @@
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, useLocation } from 'react-router';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Homepage from './pages/Homepage';
+import LandingPage from './pages/LandingPage';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from './authSlice';
 import { useEffect } from 'react';
@@ -13,14 +14,17 @@ import AdminVideo from './components/AdminVideo';
 import AdminUpload from './components/AdminUpload';
 function App() {
   const dispatch = useDispatch();
-  const { isAuthenticated, user, loading } = useSelector((state) => state.auth);
+  const location = useLocation();
+  const { isAuthenticated, user, isCheckingAuth } = useSelector(
+    (state) => state.auth,
+  );
 
   // check initial authentication
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
 
-  if (loading) {
+  if (isCheckingAuth && location.pathname !== '/') {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <span className="loading loading-spinner loading-lg"></span>
@@ -31,19 +35,20 @@ function App() {
   return (
     <>
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route
-          path="/"
+          path="/problems"
           element={
             isAuthenticated ? <Homepage></Homepage> : <Navigate to="/signup" />
           }
         ></Route>
         <Route
           path="/login"
-          element={isAuthenticated ? <Navigate to="/" /> : <Login></Login>}
+          element={isAuthenticated ? <Navigate to="/problems" /> : <Login></Login>}
         ></Route>
         <Route
           path="/signup"
-          element={isAuthenticated ? <Navigate to="/" /> : <Signup></Signup>}
+          element={isAuthenticated ? <Navigate to="/problems" /> : <Signup></Signup>}
         ></Route>
         <Route
           path="/admin"

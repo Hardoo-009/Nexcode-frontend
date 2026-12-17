@@ -82,7 +82,7 @@ function AdminPanel() {
     try {
       await axiosClient.post('/problem/create', data);
       alert('Problem created successfully!');
-      navigate('/');
+      navigate('/problems');
     } catch (error) {
       alert(`Error: ${error.response?.data?.message || error.message}`);
     }
