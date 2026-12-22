@@ -82,6 +82,9 @@ export default function ProblemFilters({
                 <option value="solved" className={optionClasses}>
                   Solved problems
                 </option>
+                <option value="unsolved" className={optionClasses}>
+                  Unsolved problems
+                </option>
               </select>
               <ChevronDown
                 aria-hidden="true"
@@ -154,7 +157,7 @@ export default function ProblemFilters({
                 <option value="array" className={optionClasses}>
                   Array
                 </option>
-                <option value="linkedList" className={optionClasses}>
+                <option value="linkedlist" className={optionClasses}>
                   Linked List
                 </option>
                 <option value="graph" className={optionClasses}>

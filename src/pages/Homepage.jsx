@@ -9,6 +9,12 @@ import ProblemFilters from '../components/problems/ProblemFilters';
 import ProblemsSkeleton from '../components/problems/ProblemsSkeleton';
 import ProblemsStatePanel from '../components/problems/ProblemsStatePanel';
 import ProblemTable from '../components/problems/ProblemTable';
+import {
+  buildSolvedIdSet,
+  DEFAULT_PROBLEM_FILTERS,
+  filterProblems,
+  isProblemFilterActive,
+} from '../utils/problemFilters';
 
 function Homepage() {
   const dispatch = useDispatch();
@@ -18,11 +24,7 @@ function Homepage() {
   const [loadingProblems, setLoadingProblems] = useState(true);
   const [problemsError, setProblemsError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState({
-    difficulty: 'all',
-    tag: 'all',
-    status: 'all',
-  });
+  const [filters, setFilters] = useState(DEFAULT_PROBLEM_FILTERS);
 
   const fetchProblems = useCallback(async ({ showLoader = false } = {}) => {
     if (showLoader) {
@@ -104,44 +106,34 @@ function Homepage() {
   };
 
   const handleResetFilters = () => {
-    setFilters({ difficulty: 'all', tag: 'all', status: 'all' });
+    setFilters(DEFAULT_PROBLEM_FILTERS);
     setSearchQuery('');
   };
 
-  const hasActiveFilters =
-    filters.status !== 'all' ||
-    filters.difficulty !== 'all' ||
-    filters.tag !== 'all' ||
-    searchQuery.trim() !== '';
+  const hasActiveFilters = isProblemFilterActive(filters, searchQuery);
 
   const solvedIdSet = useMemo(
-    () => new Set(solvedProblems.map((sp) => sp._id)),
+    () => buildSolvedIdSet(solvedProblems),
     [solvedProblems],
   );
 
-  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredProblems = useMemo(
+    () =>
+      filterProblems(problems, {
+        filters,
+        searchQuery,
+        solvedIdSet,
+      }),
+    [problems, filters, searchQuery, solvedIdSet],
+  );
 
-  const filteredProblems = problems.filter((problem) => {
-    const difficultyMatch =
-      filters.difficulty === 'all' || problem.difficulty === filters.difficulty;
-
-    const tagMatch = filters.tag === 'all' || problem.tags === filters.tag;
-
-    const isSolved = solvedIdSet.has(problem._id);
-
-    const statusMatch =
-      filters.status === 'all' || (filters.status === 'solved' && isSolved);
-
-    const searchMatch =
-      !normalizedSearch ||
-      String(problem.title || '')
-        .toLowerCase()
-        .includes(normalizedSearch);
-
-    return difficultyMatch && tagMatch && statusMatch && searchMatch;
-  });
-
-  const solvedCount = problems.filter((p) => solvedIdSet.has(p._id)).length;
+  const solvedCount = useMemo(
+    () =>
+      problems.filter(
+        (p) => p?._id !== undefined && solvedIdSet.has(String(p._id)),
+      ).length,
+    [problems, solvedIdSet],
+  );
 
   return (
     <div className="min-h-screen bg-bg text-text">
