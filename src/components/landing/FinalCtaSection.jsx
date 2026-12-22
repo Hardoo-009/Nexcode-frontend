@@ -1,30 +1,50 @@
+import { ArrowRight } from 'lucide-react';
 import Button from './Button';
 import Container from './Container';
-import Reveal from './Reveal';
 
 export default function FinalCtaSection({ isAuthenticated }) {
   return (
     <section
       id="final-cta"
-      className="relative overflow-hidden border-t border-border/60 py-12 md:py-20 lg:py-24"
+      className="border-t border-[var(--lp-border)] py-16 sm:py-20 lg:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="bg-dot-grid pointer-events-none absolute inset-0"
-      />
-      <Container className="relative z-10">
-        <Reveal>
-          <div className="nexcode-card-highlight mx-auto max-w-[720px] rounded-[8px] border border-border bg-surface px-6 py-12 text-center md:px-10">
-            <h2 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-text md:text-[36px]">
+      <Container>
+        <div className="lp-card relative overflow-hidden rounded-[18px] px-6 py-14 text-center sm:px-12 sm:py-16">
+          {/* Soft cyan-sky horizon radial glow inside top edge */}
+          <div
+            aria-hidden="true"
+            className="lp-hero-aura pointer-events-none absolute inset-0"
+          />
+          {/* Subtle edge-masked dot grid */}
+          <div
+            aria-hidden="true"
+            className="lp-cta-dots pointer-events-none absolute inset-0"
+          />
+          {/* Sharp 1px top specular hairline */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.45) 35%, rgba(255,255,255,0.6) 50%, rgba(56,189,248,0.45) 65%, transparent 100%)',
+            }}
+          />
+
+          <div className="relative z-10 mx-auto max-w-[640px]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--lp-accent)]">
+              FREE PRACTICE WORKSPACE
+            </p>
+
+            <h2 className="mt-3 font-display text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--lp-text)] sm:text-[40px]">
               Ready to write and test real code?
             </h2>
 
-            <p className="mx-auto mt-3 max-w-[560px] text-[15px] leading-[1.6] text-text-muted md:text-[16px]">
-              Create an account with your email and password, pick a problem,
+            <p className="mx-auto mt-4 max-w-[520px] text-[15.5px] leading-[1.6] text-[var(--lp-text-secondary)] sm:text-[16.5px]">
+              Create a free account with email and password, pick a problem,
               and run your first submission on Judge0 CE.
             </p>
 
-            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               {isAuthenticated ? (
                 <Button
                   to="/problems"
@@ -32,7 +52,8 @@ export default function FinalCtaSection({ isAuthenticated }) {
                   size="lg"
                   className="w-full sm:w-auto"
                 >
-                  Go to problem list
+                  <span>Open problem list</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
               ) : (
                 <>
@@ -42,7 +63,8 @@ export default function FinalCtaSection({ isAuthenticated }) {
                     size="lg"
                     className="w-full sm:w-auto"
                   >
-                    Create free account
+                    <span>Start practicing</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                   <Button
                     to="/login"
@@ -55,8 +77,13 @@ export default function FinalCtaSection({ isAuthenticated }) {
                 </>
               )}
             </div>
+
+            <p className="mt-6 font-mono text-[11.5px] text-[var(--lp-text-muted)]">
+              C++17, Java &amp; JS &nbsp;&middot;&nbsp; Isolated Judge0 CE runs
+              &nbsp;&middot;&nbsp; Groq AI Tutor
+            </p>
           </div>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

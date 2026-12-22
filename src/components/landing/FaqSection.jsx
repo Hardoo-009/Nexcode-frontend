@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import { FAQ_ITEMS } from '../../data/landingFaqData';
-import Reveal from './Reveal';
 import Section from './Section';
 
 export default function FaqSection() {
@@ -14,62 +14,60 @@ export default function FaqSection() {
   return (
     <Section
       id="faq"
-      eyebrow="FAQ"
       title="Common questions."
-      subtitle="Straight answers about supported languages, the AI assistant, and current limitations."
+      subtitle="Straight answers about supported languages, the AI tutor, and current limitations."
       align="center"
       narrow
-      className="border-t border-border/60"
     >
-      <Reveal>
-        <div className="divide-y divide-border border-y border-border">
-          {FAQ_ITEMS.map((item) => {
-            const isOpen = openId === item.id;
-            const buttonId = `faq-trigger-${item.id}`;
-            const panelId = `faq-panel-${item.id}`;
+      <div className="divide-y divide-[var(--lp-border)] border-y border-[var(--lp-border)]">
+        {FAQ_ITEMS.map((item) => {
+          const isOpen = openId === item.id;
+          const buttonId = `faq-trigger-${item.id}`;
+          const panelId = `faq-panel-${item.id}`;
 
-            return (
-              <div key={item.id}>
-                <button
-                  type="button"
-                  id={buttonId}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => toggleItem(item.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors duration-150 ease-out hover:text-accent"
-                >
-                  <span className="font-display text-[17px] font-semibold leading-[1.35] text-text md:text-[18px]">
-                    {item.question}
-                  </span>
-                  <Plus
-                    aria-hidden="true"
-                    className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-150 ease-out motion-reduce:transition-none ${
-                      isOpen ? 'rotate-45 text-accent' : 'rotate-0'
-                    }`}
-                  />
-                </button>
-
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
-                    isOpen
-                      ? 'grid-rows-[1fr] opacity-100'
-                      : 'grid-rows-[0fr] opacity-0'
+          return (
+            <div key={item.id}>
+              <button
+                type="button"
+                id={buttonId}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => toggleItem(item.id)}
+                className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors duration-150 ease-out hover:text-[var(--lp-accent)]"
+              >
+                <span className="font-display text-[17px] font-semibold leading-[1.35] text-[var(--lp-text)] sm:text-[18px]">
+                  {item.question}
+                </span>
+                <Plus
+                  aria-hidden="true"
+                  className={`h-4 w-4 shrink-0 text-[var(--lp-text-muted)] transition-transform duration-200 ease-out ${
+                    isOpen ? 'rotate-45 text-[var(--lp-accent)]' : 'rotate-0'
                   }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="pb-5 text-[15px] leading-[1.6] text-text-muted">
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <p className="pb-5 text-[15px] leading-[1.65] text-[var(--lp-text-muted)]">
                       {item.answer}
                     </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Reveal>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
     </Section>
   );
 }

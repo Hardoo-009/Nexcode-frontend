@@ -1,6 +1,10 @@
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import Button from './Button';
 import Container from './Container';
-import HeroCodePreview from './HeroCodePreview';
+import HeroWorkspaceStage from './HeroWorkspaceStage';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export default function HeroSection({ isAuthenticated }) {
   const primaryTo = isAuthenticated ? '/problems' : '/signup';
@@ -9,69 +13,87 @@ export default function HeroSection({ isAuthenticated }) {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24"
+      className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
     >
+      {/* Atmospheric Luminous Depth Aura + Architectural Grid */}
       <div
         aria-hidden="true"
-        className="bg-dot-grid pointer-events-none absolute inset-0"
+        className="lp-hero-aura pointer-events-none absolute inset-0"
+      />
+      <div
+        aria-hidden="true"
+        className="lp-grid-backdrop pointer-events-none absolute inset-0"
       />
 
       <Container className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column */}
-          <div className="text-left lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-[4px] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-accent"
-              />
-              <span>JUDGE0 CE READY</span>
-            </div>
+        <div className="mx-auto max-w-[760px] text-center">
+          <motion.h1
+            initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="font-display text-[36px] font-bold leading-[1.06] tracking-[-0.035em] text-[var(--lp-text)] sm:text-[52px] lg:text-[62px]"
+          >
+            Real code execution.
+            <br />
+            An AI tutor that teaches.
+          </motion.h1>
 
-            <h1 className="mt-5 font-display text-[36px] font-semibold leading-[1.08] tracking-[-0.03em] text-text md:text-[48px] xl:text-[56px]">
-              Practice with a real judge and an AI that teaches.
-            </h1>
+          <motion.p
+            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.45, delay: 0.08, ease: EASE }}
+            className="mx-auto mt-5 max-w-[580px] text-[16px] leading-[1.6] text-[var(--lp-text-secondary)] sm:text-[18px]"
+          >
+            Run C++, Java, and JavaScript in isolated Judge0 CE sandboxes,
+            track every submission, and debug with Socratic hints on your exact
+            code.
+          </motion.p>
 
-            <p className="mt-5 max-w-[540px] text-[16px] leading-[1.6] text-text-muted md:text-[18px]">
-              Nexcode runs your code against visible and hidden test cases,
-              tracks every submission, and gives you a context-aware AI tutor
-              that helps you debug instead of writing the answer for you.
-            </p>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.16, ease: EASE }}
+            className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center"
+          >
+            <Button
+              to={primaryTo}
+              variant="primary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <span>{primaryLabel}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              href="#workspace"
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              Try interactive workspace
+            </Button>
+          </motion.div>
 
-            <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <Button
-                to={primaryTo}
-                variant="primary"
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                {primaryLabel}
-              </Button>
-              <Button
-                href="#demo"
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                Try the interactive demo
-              </Button>
-            </div>
-
-            <p className="mt-5 font-mono text-xs leading-[1.6] text-text-muted">
-              Powered by Judge0 CE &nbsp;&middot;&nbsp; JavaScript, Java, and
-              C++ &nbsp;&middot;&nbsp; No credit card required
-            </p>
-          </div>
-
-          {/* Right Column */}
-          <div className="relative min-w-0 lg:col-span-6">
-            <div
-              aria-hidden="true"
-              className="nexcode-code-backlight pointer-events-none absolute -inset-6 -z-10"
-            />
-            <HeroCodePreview />
-          </div>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.24, ease: EASE }}
+            className="mt-5 font-mono text-[12px] tracking-[0.01em] text-[var(--lp-text-muted)]"
+          >
+            Judge0 CE &nbsp;&middot;&nbsp; C++, Java, JavaScript
+            &nbsp;&middot;&nbsp; Groq AI Tutor &nbsp;&middot;&nbsp; Video
+            Editorials
+          </motion.p>
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
+          className="mt-10 sm:mt-14"
+        >
+          <HeroWorkspaceStage />
+        </motion.div>
       </Container>
     </section>
   );
