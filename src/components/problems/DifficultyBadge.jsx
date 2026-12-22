@@ -1,14 +1,14 @@
 const DIFFICULTY_STYLES = {
   easy: {
-    classes: 'bg-success/12 border-success/25 text-success',
+    colorVar: 'var(--lp-success, var(--color-success))',
     bars: 1,
   },
   medium: {
-    classes: 'bg-warning/12 border-warning/25 text-warning',
+    colorVar: 'var(--lp-warning, var(--color-warning))',
     bars: 2,
   },
   hard: {
-    classes: 'bg-danger/12 border-danger/25 text-danger',
+    colorVar: 'var(--lp-danger, var(--color-danger))',
     bars: 3,
   },
 };
@@ -16,32 +16,33 @@ const DIFFICULTY_STYLES = {
 export default function DifficultyBadge({ difficulty }) {
   const normalized = String(difficulty || '').trim().toLowerCase();
   const config = DIFFICULTY_STYLES[normalized] || {
-    classes: 'bg-surface-elevated border-border text-text-muted',
+    colorVar: 'var(--lp-text-muted, var(--color-text-muted))',
     bars: 0,
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-xs font-medium leading-[1.4] ${config.classes}`}
+      style={{
+        backgroundColor: `color-mix(in srgb, ${config.colorVar} 11%, transparent)`,
+        color: config.colorVar,
+      }}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 py-0.5 font-sans text-xs font-medium leading-[1.4] whitespace-nowrap"
     >
       {config.bars > 0 && (
-        <span
-          aria-hidden="true"
-          className="inline-flex items-end gap-[2px]"
-        >
+        <span aria-hidden="true" className="inline-flex items-end gap-[2px]">
           <span
-            className={`w-[2px] rounded-[1px] bg-current ${
-              config.bars >= 1 ? 'h-1.5 opacity-100' : 'h-1.5 opacity-30'
+            className={`h-1.5 w-[2px] rounded-[1px] bg-current ${
+              config.bars >= 1 ? 'opacity-100' : 'opacity-30'
             }`}
           />
           <span
-            className={`w-[2px] rounded-[1px] bg-current ${
-              config.bars >= 2 ? 'h-2 opacity-100' : 'h-2 opacity-30'
+            className={`h-2 w-[2px] rounded-[1px] bg-current ${
+              config.bars >= 2 ? 'opacity-100' : 'opacity-30'
             }`}
           />
           <span
-            className={`w-[2px] rounded-[1px] bg-current ${
-              config.bars >= 3 ? 'h-2.5 opacity-100' : 'h-2.5 opacity-30'
+            className={`h-2.5 w-[2px] rounded-[1px] bg-current ${
+              config.bars >= 3 ? 'opacity-100' : 'opacity-30'
             }`}
           />
         </span>

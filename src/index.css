@@ -23,6 +23,7 @@
 }
 
 [data-nexcode-theme='dark'] {
+  color-scheme: dark;
   --color-bg: #09111b;
   --color-surface: #0f1926;
   --color-surface-elevated: #162334;
@@ -40,6 +41,7 @@
 }
 
 [data-nexcode-theme='light'] {
+  color-scheme: light;
   --color-bg: #f6f8fa;
   --color-surface: #ffffff;
   --color-surface-elevated: #eef2f6;
@@ -82,6 +84,33 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+}
+
+/* Fix browser autofill dark slate-grey background & pale text in Light & Dark modes */
+[data-nexcode-theme='dark'] input:-webkit-autofill,
+[data-nexcode-theme='dark'] input:-webkit-autofill:hover,
+[data-nexcode-theme='dark'] input:-webkit-autofill:focus,
+[data-nexcode-theme='dark'] input:-webkit-autofill:active,
+[data-nexcode-theme='dark'] textarea:-webkit-autofill,
+[data-nexcode-theme='dark'] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #050912 inset !important;
+  box-shadow: 0 0 0 1000px #050912 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+[data-nexcode-theme='light'] input:-webkit-autofill,
+[data-nexcode-theme='light'] input:-webkit-autofill:hover,
+[data-nexcode-theme='light'] input:-webkit-autofill:focus,
+[data-nexcode-theme='light'] input:-webkit-autofill:active,
+[data-nexcode-theme='light'] textarea:-webkit-autofill,
+[data-nexcode-theme='light'] select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #090e1a !important;
+  caret-color: #090e1a !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 .nexcode-landing {

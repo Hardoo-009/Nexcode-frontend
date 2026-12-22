@@ -1,9 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router';
-import { ArrowLeft, ChevronDown, LogOut, Moon, Shield, Sun } from 'lucide-react';
+import { Link } from 'react-router';
+import { motion } from 'motion/react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  LogOut,
+  Moon,
+  Shield,
+  Sun,
+} from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
-import Badge from '../landing/Badge';
+import NexcodeLogo from '../brand/NexcodeLogo';
 import Container from '../landing/Container';
+
+function getInitials(user) {
+  const first = String(user?.firstName || '').trim();
+  const last = String(user?.lastName || '').trim();
+  if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
+  if (first) return first[0].toUpperCase();
+  return 'N';
+}
+
+function AppThemePill({ theme, toggleTheme }) {
+  const isLight = theme === 'light';
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      role="switch"
+      aria-checked={isLight}
+      aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      className="relative inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] p-0.5 transition-colors duration-150 hover:border-[var(--lp-border-hover,var(--color-border-hover))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lp-accent,var(--color-accent))]"
+    >
+      <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
+        {isLight && (
+          <motion.span
+            layoutId="app-theme-thumb"
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute inset-0 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] shadow-xs"
+          />
+        )}
+        <Sun
+          size={14}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className={`relative z-10 transition-colors duration-150 ${
+            isLight
+              ? 'text-[var(--lp-text,var(--color-text))]'
+              : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
+          }`}
+        />
+      </span>
+      <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
+        {!isLight && (
+          <motion.span
+            layoutId="app-theme-thumb"
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute inset-0 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] shadow-xs"
+          />
+        )}
+        <Moon
+          size={14}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className={`relative z-10 transition-colors duration-150 ${
+            !isLight
+              ? 'text-[var(--lp-text,var(--color-text))]'
+              : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
 
 export default function AppNavbar({
   user,
@@ -19,6 +88,9 @@ export default function AppNavbar({
   const menuContainerRef = useRef(null);
 
   const isAdmin = user?.role === 'admin';
+  const initials = getInitials(user);
+  const displayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Account';
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -46,107 +118,55 @@ export default function AppNavbar({
     };
   }, [menuOpen]);
 
-  const menuNavItems = [
-    ...(isAdmin
-      ? [
-          {
-            label: 'Admin',
-            to: '/admin',
-            icon: Shield,
-          },
-        ]
-      : []),
-  ];
-
   const innerContent = (
     <div
       className={`flex items-center justify-between gap-4 ${
         compact ? 'h-[52px]' : 'h-16'
       }`}
     >
-      {/* Left Group: Wordmark + Primary Nav or Workspace Back/Breadcrumb */}
-      <div className="flex min-w-0 items-center gap-3 md:gap-4">
+      {/* Left Group: Wordmark only (or Workspace Back/Breadcrumb on /problem/:id) */}
+      <div className="flex min-w-0 items-center gap-4 md:gap-5">
         <Link
           to="/problems"
-          className="inline-flex shrink-0 items-center gap-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-text"
+          className="inline-flex shrink-0 items-center gap-2.5 font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--lp-text,var(--color-text))]"
         >
-          <span
-            aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-[2px] bg-accent"
-          />
+          <NexcodeLogo className="h-6 w-6 shrink-0 text-[var(--lp-text,var(--color-text))]" />
           <span>Nexcode</span>
         </Link>
 
-        {backTo ? (
+        {backTo && (
           <>
-            <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+            <span
+              aria-hidden="true"
+              className="h-4 w-px shrink-0 bg-[var(--lp-border,var(--color-border))]"
+            />
             <Link
               to={backTo}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-[13px] font-medium text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 font-sans text-[13px] font-medium text-[var(--lp-text-muted,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] hover:text-[var(--lp-text,var(--color-text))]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{backLabel}</span>
             </Link>
             {breadcrumb && (
               <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
-                <span aria-hidden="true" className="text-border-hover">
+                <span
+                  aria-hidden="true"
+                  className="text-[var(--lp-border-hover,var(--color-border-hover))]"
+                >
                   /
                 </span>
-                <span className="max-w-[260px] truncate text-[13px] font-medium text-text">
+                <span className="max-w-[260px] truncate font-sans text-[13px] font-medium text-[var(--lp-text,var(--color-text))]">
                   {breadcrumb}
                 </span>
               </div>
             )}
           </>
-        ) : (
-          <nav
-            aria-label="Workspace navigation"
-            className="ml-2 flex items-center gap-1"
-          >
-            <NavLink
-              to="/problems"
-              className={({ isActive }) =>
-                `relative rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${
-                  isActive
-                    ? 'bg-surface-elevated text-text'
-                    : 'text-text-muted hover:bg-surface hover:text-text'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <span className="inline-flex items-center gap-2">
-                  <span>Problems</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-accent"
-                    />
-                  )}
-                </span>
-              )}
-            </NavLink>
-          </nav>
         )}
       </div>
 
-      {/* Right Group: Theme Toggle + User Dropdown */}
+      {/* Right Group: Theme Pill + Minimalist User Dropdown */}
       <div className="flex shrink-0 items-center gap-2.5">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={
-            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          }
-          className={`inline-flex cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated hover:text-text ${
-            compact ? 'h-9 w-9' : 'h-10 w-10'
-          }`}
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Moon className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
+        <AppThemePill theme={theme} toggleTheme={toggleTheme} />
 
         <div ref={menuContainerRef} className="relative">
           <button
@@ -156,16 +176,22 @@ export default function AppNavbar({
             aria-haspopup="menu"
             aria-controls="app-user-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-surface px-3 text-sm font-medium text-text transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated ${
-              compact ? 'h-9' : 'h-10'
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] pr-3 pl-1.5 font-sans text-sm font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover,var(--color-border-hover))] hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] ${
+              compact ? 'h-8.5' : 'h-9'
             }`}
           >
-            <span className="max-w-[120px] truncate">
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] text-[11px] font-semibold text-[var(--lp-text,var(--color-text))]"
+            >
+              {initials}
+            </span>
+            <span className="max-w-[110px] truncate text-[13.5px]">
               {user?.firstName || 'Account'}
             </span>
             <ChevronDown
               aria-hidden="true"
-              className={`h-3.5 w-3.5 text-text-muted transition-transform duration-150 ease-out ${
+              className={`h-3.5 w-3.5 text-[var(--lp-text-muted,var(--color-text-muted))] transition-transform duration-150 ease-out ${
                 menuOpen ? 'rotate-180' : 'rotate-0'
               }`}
             />
@@ -176,41 +202,35 @@ export default function AppNavbar({
               id="app-user-menu"
               role="menu"
               aria-labelledby="app-user-menu-button"
-              className="absolute right-0 mt-2 min-w-[200px] overflow-hidden rounded-[8px] border border-border bg-surface-elevated shadow-[0_12px_32px_rgba(0,0,0,0.35)] [[data-nexcode-theme='light']_&]:bg-[#ffffff] [[data-nexcode-theme='light']_&]:shadow-[0_12px_32px_rgba(15,23,42,0.12)]"
+              className="absolute right-0 z-50 mt-2.5 min-w-[210px] overflow-hidden rounded-[10px] border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-menu,var(--color-surface-elevated))] font-sans shadow-xl [[data-nexcode-theme='light']_&]:shadow-[0_12px_32px_rgba(15,23,42,0.1)]"
             >
               {/* Account Header */}
-              <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
-                <span className="truncate text-sm font-medium text-text">
-                  {user?.firstName || 'Account'}
-                </span>
-                {isAdmin && (
-                  <Badge variant="accent" uppercase={false}>
-                    Admin
-                  </Badge>
+              <div className="border-b border-[var(--lp-border,var(--color-border))] px-3.5 py-2.5">
+                <div className="truncate text-[13.5px] font-semibold text-[var(--lp-text,var(--color-text))]">
+                  {displayName}
+                </div>
+                {user?.emailId && (
+                  <p className="mt-0.5 truncate text-xs text-[var(--lp-text-muted,var(--color-text-muted))]">
+                    {user.emailId}
+                  </p>
                 )}
               </div>
 
-              {/* Extensible Navigation Group */}
-              {menuNavItems.length > 0 && (
-                <div className="border-b border-border p-1.5">
-                  {menuNavItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        role="menuitem"
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-sm font-medium text-text transition-colors duration-150 ease-out hover:bg-surface"
-                      >
-                        <Icon
-                          className="h-[15px] w-[15px] text-accent"
-                          aria-hidden="true"
-                        />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
+              {/* Admin Panel Link */}
+              {isAdmin && (
+                <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
+                  <Link
+                    to="/admin"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  >
+                    <Shield
+                      className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
+                      aria-hidden="true"
+                    />
+                    <span>Admin Panel</span>
+                  </Link>
                 </div>
               )}
 
@@ -223,9 +243,9 @@ export default function AppNavbar({
                     setMenuOpen(false);
                     onLogout();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-left text-sm font-medium text-text-muted transition-colors duration-150 ease-out hover:bg-danger/12 hover:text-danger"
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_10%,transparent)] hover:text-[var(--lp-danger,var(--color-danger))]"
                 >
-                  <LogOut className="h-[15px] w-[15px]" aria-hidden="true" />
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
                   <span>Log out</span>
                 </button>
               </div>
@@ -237,7 +257,13 @@ export default function AppNavbar({
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/95 [[data-nexcode-theme='light']_&]:bg-[#ffffff]/95">
+    <header
+      className="sticky top-0 z-40 border-b border-[var(--lp-border,var(--color-border))] backdrop-blur-md transition-[border-color,background-color] duration-200"
+      style={{
+        backgroundColor:
+          'var(--lp-nav-bg, color-mix(in srgb, var(--lp-bg, var(--color-bg)) 88%, transparent))',
+      }}
+    >
       {fullWidth ? (
         <div className="w-full px-5 md:px-8">{innerContent}</div>
       ) : (

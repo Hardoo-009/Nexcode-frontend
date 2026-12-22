@@ -1,122 +1,178 @@
-import { CheckCircle2, Circle } from 'lucide-react';
-import { Link } from 'react-router';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, Check } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { normalizeTags } from '../../utils/problemFilters';
 import DifficultyBadge from './DifficultyBadge';
 
-function normalizeTags(tags) {
-  if (!tags) return [];
-  if (Array.isArray(tags)) {
-    return tags.map((t) => String(t).trim()).filter(Boolean);
-  }
-  return String(tags)
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
-}
+export default function ProblemTable({
+  problems,
+  solvedIdSet,
+  activeTag = 'all',
+  onTagClick,
+}) {
+  const navigate = useNavigate();
 
-export default function ProblemTable({ problems, solvedIdSet }) {
   return (
-    <div className="nexcode-card-highlight hidden overflow-hidden rounded-[8px] border border-border bg-surface md:block">
-      <table className="w-full border-collapse text-left">
+    <div className="lp-card relative hidden overflow-hidden rounded-[12px] md:block">
+      <table className="w-full table-fixed border-collapse text-left">
         <thead>
-          <tr className="h-10 border-b border-border bg-surface-elevated">
-            <th
-              scope="col"
-              className="w-16 px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted lg:w-20"
-            >
+          <tr className="h-11 border-b border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] font-sans text-xs font-medium uppercase tracking-[0.05em] text-[var(--lp-text-secondary)]">
+            <th scope="col" className="w-12 px-4">
+              #
+            </th>
+            <th scope="col" className="w-14 px-2">
               Status
             </th>
-            <th
-              scope="col"
-              className="px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted"
-            >
-              <span className="lg:hidden">Problem</span>
-              <span className="hidden lg:inline">Title</span>
+            <th scope="col" className="px-4">
+              Title
             </th>
-            <th
-              scope="col"
-              className="w-32 px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted lg:w-36"
-            >
+            <th scope="col" className="w-28 px-3">
               Difficulty
             </th>
-            <th
-              scope="col"
-              className="hidden w-56 px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted lg:table-cell"
-            >
+            <th scope="col" className="hidden w-48 px-3 lg:table-cell xl:w-56">
               Tags
+            </th>
+            <th scope="col" className="w-24 px-4 text-right">
+              <span className="sr-only">Action</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border">
-          {problems.map((problem) => {
-            const isSolved = solvedIdSet.has(problem._id);
-            const tagList = normalizeTags(problem.tags);
+        <tbody className="divide-y divide-[var(--lp-border)]">
+          <AnimatePresence initial={false}>
+            {problems.map((problem, idx) => {
+              const isSolved = solvedIdSet.has(String(problem._id));
+              const tagList = normalizeTags(problem.tags);
+              const rowNumber = String(idx + 1).padStart(2, '0');
 
-            return (
-              <tr
-                key={problem._id}
-                className="transition-colors duration-150 ease-out hover:bg-surface-elevated"
-              >
-                <td className="px-4 py-3.5 align-middle">
-                  {isSolved ? (
-                    <span className="inline-flex items-center">
-                      <CheckCircle2
-                        className="h-4 w-4 text-success"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">Solved</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center">
-                      <Circle
-                        className="h-[15px] w-[15px] text-border-hover"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">Not solved</span>
-                    </span>
-                  )}
-                </td>
+              return (
+                <motion.tr
+                  key={problem._id}
+                  layout
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    duration: 0.18,
+                    delay: Math.min(idx * 0.02, 0.22),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onClick={() => navigate(`/problem/${problem._id}`)}
+                  className="group relative cursor-pointer transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)]/75"
+                >
+                  <td className="relative px-4 py-3.5 align-middle font-mono text-xs tabular-nums text-[var(--lp-text-muted)]">
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 bottom-1.5 left-0 w-[2px] rounded-r-full bg-[var(--lp-accent)] opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                    />
+                    {rowNumber}
+                  </td>
 
-                <td className="px-4 py-3.5 align-middle">
-                  <Link
-                    to={`/problem/${problem._id}`}
-                    className="font-sans text-[15px] font-medium leading-[1.4] text-text transition-colors duration-150 ease-out hover:text-accent"
-                  >
-                    {problem.title}
-                  </Link>
-
-                  {tagList.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1.5 lg:hidden">
-                      {tagList.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-[4px] border border-border bg-surface-elevated px-2 py-0.5 font-mono text-xs text-text-muted"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </td>
-
-                <td className="px-4 py-3.5 align-middle">
-                  <DifficultyBadge difficulty={problem.difficulty} />
-                </td>
-
-                <td className="hidden px-4 py-3.5 align-middle lg:table-cell">
-                  <div className="flex flex-wrap gap-1.5">
-                    {tagList.map((tag) => (
+                  <td className="px-2 py-3.5 align-middle">
+                    {isSolved ? (
                       <span
-                        key={tag}
-                        className="rounded-[4px] border border-border bg-surface-elevated px-2 py-0.5 font-mono text-xs text-text-muted"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor:
+                            'color-mix(in srgb, var(--lp-success) 16%, transparent)',
+                          color: 'var(--lp-success)',
+                        }}
                       >
-                        {tag}
+                        <Check
+                          className="h-3.5 w-3.5"
+                          strokeWidth={2.5}
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">Solved</span>
                       </span>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
+                    ) : (
+                      <span className="inline-flex h-5 w-5 items-center justify-center">
+                        <span
+                          aria-hidden="true"
+                          className="h-4 w-4 rounded-full border border-[var(--lp-border-hover)]"
+                        />
+                        <span className="sr-only">Not solved</span>
+                      </span>
+                    )}
+                  </td>
+
+                  <td className="px-4 py-3.5 align-middle">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Link
+                        to={`/problem/${problem._id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate font-sans text-[14.5px] font-medium leading-[1.4] text-[var(--lp-text)] transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-[var(--lp-accent)]"
+                      >
+                        {problem.title}
+                      </Link>
+                    </div>
+
+                    {tagList.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 lg:hidden">
+                        {tagList.map((tag) => {
+                          const isTagActive = activeTag === tag;
+                          return (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onTagClick?.(isTagActive ? 'all' : tag);
+                              }}
+                              className={`cursor-pointer rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
+                                isTagActive
+                                  ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
+                                  : 'bg-[var(--lp-surface-tag)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
+                              }`}
+                            >
+                              {tag}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="px-3 py-3.5 align-middle">
+                    <DifficultyBadge difficulty={problem.difficulty} />
+                  </td>
+
+                  <td className="hidden px-3 py-3.5 align-middle lg:table-cell">
+                    <div className="flex flex-wrap gap-1.5">
+                      {tagList.map((tag) => {
+                        const isTagActive = activeTag === tag;
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              onTagClick?.(isTagActive ? 'all' : tag);
+                            }}
+                            className={`cursor-pointer rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
+                              isTagActive
+                                ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
+                                : 'bg-[var(--lp-surface-tag)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
+                            }`}
+                          >
+                            {tag}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-3.5 text-right align-middle">
+                    <span className="inline-flex -translate-x-1 items-center gap-1 font-sans text-xs font-medium text-[var(--lp-accent)] opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-x-0 group-hover:opacity-100">
+                      <span>{isSolved ? 'Review' : 'Solve'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </td>
+                </motion.tr>
+              );
+            })}
+          </AnimatePresence>
         </tbody>
       </table>
     </div>

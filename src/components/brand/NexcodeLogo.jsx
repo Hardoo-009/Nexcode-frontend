@@ -20,8 +20,8 @@ export default function NexcodeLogo({ className = 'h-7 w-7' }) {
           y2="26.5"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="var(--lp-accent, #22d3ee)" />
-          <stop offset="100%" stopColor="var(--lp-accent-sky, #0284c7)" />
+          <stop offset="0%" stopColor="var(--lp-logo-from, var(--lp-accent, #22d3ee))" />
+          <stop offset="100%" stopColor="var(--lp-logo-to, var(--lp-accent-sky, #0284c7))" />
         </linearGradient>
       </defs>
       <path d="M5.5 9.5L10.5 16.5V26.5H5.5V9.5Z" fill="currentColor" />

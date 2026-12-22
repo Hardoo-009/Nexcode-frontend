@@ -1,5 +1,31 @@
-import { ChevronDown, RotateCcw, Search, X } from 'lucide-react';
-import Button from '../landing/Button';
+import { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  ChevronDown,
+  Code2,
+  GitBranch,
+  Layers,
+  Link2,
+  RotateCcw,
+  Search,
+  Share2,
+  Shuffle,
+  X,
+} from 'lucide-react';
+
+const TAG_OPTIONS = [
+  { id: 'all', label: 'All', icon: Layers },
+  { id: 'array', label: 'Array', icon: Code2 },
+  { id: 'linkedlist', label: 'Linked List', icon: Link2 },
+  { id: 'graph', label: 'Graph', icon: Share2 },
+  { id: 'dp', label: 'DP', icon: GitBranch },
+];
+
+const STATUS_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'solved', label: 'Solved' },
+  { id: 'unsolved', label: 'Unsolved' },
+];
 
 export default function ProblemFilters({
   filters,
@@ -8,188 +34,242 @@ export default function ProblemFilters({
   onSearchChange,
   onReset,
   hasActiveFilters,
+  filteredCount,
+  totalCount,
+  onPickRandom,
+  canPickRandom = false,
 }) {
-  const selectBase =
-    "h-11 w-full appearance-none rounded-[6px] border bg-surface pr-9 pl-3 text-sm text-text transition-colors duration-150 ease-out focus:border-accent cursor-pointer [[data-nexcode-theme='light']_&]:bg-[#ffffff] [[data-nexcode-theme='light']_&]:shadow-[0_1px_2px_rgba(15,23,42,0.05)]";
+  const searchRef = useRef(null);
 
-  const optionClasses = 'bg-surface text-text';
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const tag = document.activeElement?.tagName?.toLowerCase();
+      const isEditable =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        document.activeElement?.isContentEditable;
+      if (isEditable) return;
+
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      if (searchQuery) {
+        onSearchChange('');
+      }
+      searchRef.current?.blur();
+    }
+  };
 
   return (
-    <div className="pb-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-        {/* Search by title (client-side over fetched problems) */}
-        <div className="w-full lg:max-w-[320px] lg:flex-1">
-          <label
-            htmlFor="filter-search"
-            className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted"
-          >
-            Search
-          </label>
-          <div className="relative">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 h-[15px] w-[15px] -translate-y-1/2 text-text-muted"
-            />
-            <input
-              id="filter-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search problems by title..."
-              className={`h-11 w-full rounded-[6px] border bg-surface pr-9 pl-9 text-sm text-text placeholder:text-text-subtle transition-colors duration-150 ease-out focus:border-accent [[data-nexcode-theme='light']_&]:bg-[#ffffff] [[data-nexcode-theme='light']_&]:shadow-[0_1px_2px_rgba(15,23,42,0.05)] ${
-                searchQuery.trim()
-                  ? 'border-accent/60'
-                  : "border-border [[data-nexcode-theme='light']_&]:border-[#cbd5e1]"
-              }`}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[4px] text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Selects Grid: 2-col on mobile, 3-col on tablet, inline on desktop */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:flex lg:items-end">
-          {/* Status */}
-          <div className="lg:min-w-[160px]">
-            <label
-              htmlFor="filter-status"
-              className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted"
-            >
-              Status
-            </label>
-            <div className="relative">
-              <select
-                id="filter-status"
-                value={filters.status}
-                onChange={(e) => onFilterChange('status', e.target.value)}
-                className={`${selectBase} ${
-                  filters.status !== 'all'
-                    ? 'border-accent/60'
-                    : "border-border [[data-nexcode-theme='light']_&]:border-[#cbd5e1]"
-                }`}
-              >
-                <option value="all" className={optionClasses}>
-                  All problems
-                </option>
-                <option value="solved" className={optionClasses}>
-                  Solved problems
-                </option>
-                <option value="unsolved" className={optionClasses}>
-                  Unsolved problems
-                </option>
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
-              />
-            </div>
-          </div>
-
-          {/* Difficulty */}
-          <div className="lg:min-w-[160px]">
-            <label
-              htmlFor="filter-difficulty"
-              className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted"
-            >
-              Difficulty
-            </label>
-            <div className="relative">
-              <select
-                id="filter-difficulty"
-                value={filters.difficulty}
-                onChange={(e) => onFilterChange('difficulty', e.target.value)}
-                className={`${selectBase} ${
-                  filters.difficulty !== 'all'
-                    ? 'border-accent/60'
-                    : "border-border [[data-nexcode-theme='light']_&]:border-[#cbd5e1]"
-                }`}
-              >
-                <option value="all" className={optionClasses}>
-                  All difficulties
-                </option>
-                <option value="easy" className={optionClasses}>
-                  Easy
-                </option>
-                <option value="medium" className={optionClasses}>
-                  Medium
-                </option>
-                <option value="hard" className={optionClasses}>
-                  Hard
-                </option>
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
-              />
-            </div>
-          </div>
-
-          {/* Tag */}
-          <div className="col-span-2 md:col-span-1 lg:min-w-[160px]">
-            <label
-              htmlFor="filter-tag"
-              className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted"
-            >
-              Tag
-            </label>
-            <div className="relative">
-              <select
-                id="filter-tag"
-                value={filters.tag}
-                onChange={(e) => onFilterChange('tag', e.target.value)}
-                className={`${selectBase} ${
-                  filters.tag !== 'all'
-                    ? 'border-accent/60'
-                    : "border-border [[data-nexcode-theme='light']_&]:border-[#cbd5e1]"
-                }`}
-              >
-                <option value="all" className={optionClasses}>
-                  All tags
-                </option>
-                <option value="array" className={optionClasses}>
-                  Array
-                </option>
-                <option value="linkedlist" className={optionClasses}>
-                  Linked List
-                </option>
-                <option value="graph" className={optionClasses}>
-                  Graph
-                </option>
-                <option value="dp" className={optionClasses}>
-                  DP
-                </option>
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-text-muted"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Reset Filters */}
-        {hasActiveFilters && (
-          <div className="lg:ml-auto">
-            <Button
+    <div className="mb-6 border-b border-[var(--lp-border)] pb-5">
+      {/* Row 1: Search + Status + Difficulty + Pick Random */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Search Input with '/' shortcut */}
+        <div className="relative w-full lg:max-w-[340px]">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-[15px] w-[15px] -translate-y-1/2 text-[var(--lp-text-muted)]"
+          />
+          <input
+            ref={searchRef}
+            id="filter-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search problems by title..."
+            aria-label="Search problems by title"
+            className={`h-10 w-full rounded-[9px] border bg-[var(--lp-surface-input)] pr-14 pl-9 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] transition-colors duration-150 focus:border-[var(--lp-accent)] focus:outline-none ${
+              searchQuery.trim()
+                ? 'border-[var(--lp-accent)]'
+                : 'border-[var(--lp-border)] hover:border-[var(--lp-border-hover)]'
+            }`}
+          />
+          {searchQuery ? (
+            <button
               type="button"
-              variant="secondary"
-              size="md"
-              onClick={onReset}
-              className="h-11 w-full lg:w-auto"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] transition-colors duration-150 hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset filters</span>
-            </Button>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-2.5 inline-flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-1.5 font-mono text-[10px] text-[var(--lp-text-muted)]"
+            >
+              /
+            </kbd>
+          )}
+        </div>
+
+        {/* Status Segmented Pill + Difficulty Select + Pick Random */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Filter by solved status"
+            className="inline-flex items-center rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-0.5 font-sans text-[13px]"
+          >
+            {STATUS_OPTIONS.map((opt) => {
+              const active = filters.status === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onFilterChange('status', opt.id)}
+                  aria-pressed={active}
+                  className={`relative cursor-pointer rounded-[7px] px-3 py-1.5 font-medium transition-colors duration-150 ${
+                    active
+                      ? 'text-[var(--lp-text)]'
+                      : 'text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="problems-status-pill"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)]"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          {/* Difficulty Dropdown (Vertically Centered Chevron, No Dot) */}
+          <div className="relative flex items-center">
+            <select
+              id="filter-difficulty"
+              aria-label="Filter by difficulty"
+              value={filters.difficulty}
+              onChange={(e) => onFilterChange('difficulty', e.target.value)}
+              className={`h-10 cursor-pointer appearance-none rounded-[9px] border bg-[var(--lp-surface-input)] pr-9 pl-3.5 font-sans text-[13px] font-medium text-[var(--lp-text)] transition-colors duration-150 focus:border-[var(--lp-accent)] focus:outline-none ${
+                filters.difficulty !== 'all'
+                  ? 'border-[var(--lp-accent)]'
+                  : 'border-[var(--lp-border)] hover:border-[var(--lp-border-hover)]'
+              }`}
+            >
+              <option value="all">All difficulties</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center">
+              <ChevronDown
+                aria-hidden="true"
+                className="h-4 w-4 text-[var(--lp-text-secondary)]"
+              />
+            </span>
+          </div>
+
+          {/* Pick Random Unsolved Problem */}
+          <button
+            type="button"
+            onClick={onPickRandom}
+            disabled={!canPickRandom}
+            title={
+              canPickRandom
+                ? 'Open a random unsolved problem from this list'
+                : 'No unsolved problems in current filter'
+            }
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--lp-border)] bg-transparent px-3 font-sans text-[13px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 hover:border-[var(--lp-border-hover)] hover:bg-[var(--lp-surface)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Pick random</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Icon Topic Filter Pills + Showing Count + Reset */}
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="group"
+          aria-label="Filter by topic tag"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {TAG_OPTIONS.map((tag) => {
+            const Icon = tag.icon;
+            const active = filters.tag === tag.id;
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => onFilterChange('tag', tag.id)}
+                aria-pressed={active}
+                className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-sans text-[13px] font-medium transition-colors duration-150 ${
+                  active
+                    ? 'border-transparent text-[var(--lp-accent-fg)]'
+                    : 'border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-secondary)] hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="problems-topic-pill"
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 32,
+                    }}
+                    className="absolute inset-0 rounded-full bg-[var(--lp-accent)]"
+                  />
+                )}
+                <Icon
+                  size={14}
+                  aria-hidden="true"
+                  className="relative z-10 shrink-0"
+                />
+                <span className="relative z-10 whitespace-nowrap">
+                  {tag.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <span className="font-sans text-[13px] text-[var(--lp-text-secondary)]">
+            Showing{' '}
+            <span className="font-mono text-xs font-semibold tabular-nums text-[var(--lp-text)]">
+              {filteredCount}
+            </span>{' '}
+            of{' '}
+            <span className="font-mono text-xs tabular-nums">{totalCount}</span>
+          </span>
+
+          <AnimatePresence initial={false}>
+            {hasActiveFilters && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.15 }}
+                onClick={onReset}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors duration-150 hover:border-[var(--lp-border-hover)]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset filters</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

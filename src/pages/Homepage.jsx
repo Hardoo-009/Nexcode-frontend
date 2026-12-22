@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router';
 import axiosClient from '../utils/axiosClient';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
 import Container from '../components/landing/Container';
 import ProblemCardList from '../components/problems/ProblemCardList';
 import ProblemFilters from '../components/problems/ProblemFilters';
+import ProblemProgressCard from '../components/problems/ProblemProgressCard';
 import ProblemsSkeleton from '../components/problems/ProblemsSkeleton';
 import ProblemsStatePanel from '../components/problems/ProblemsStatePanel';
 import ProblemTable from '../components/problems/ProblemTable';
+import TopicMasteryStrip from '../components/problems/TopicMasteryStrip';
+import '../components/problems/problemsTheme.css';
 import {
   buildSolvedIdSet,
   DEFAULT_PROBLEM_FILTERS,
@@ -18,6 +23,7 @@ import {
 
 function Homepage() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const [problems, setProblems] = useState([]);
   const [solvedProblems, setSolvedProblems] = useState([]);
@@ -98,7 +104,7 @@ function Homepage() {
 
   const handleLogout = () => {
     dispatch(logoutUser());
-    setSolvedProblems([]); // Clear solved problems on logout
+    setSolvedProblems([]);
   };
 
   const handleFilterChange = (key, value) => {
@@ -127,86 +133,117 @@ function Homepage() {
     [problems, filters, searchQuery, solvedIdSet],
   );
 
-  const solvedCount = useMemo(
+  const unsolvedFiltered = useMemo(
     () =>
-      problems.filter(
-        (p) => p?._id !== undefined && solvedIdSet.has(String(p._id)),
-      ).length,
-    [problems, solvedIdSet],
+      filteredProblems.filter(
+        (p) => p?._id !== undefined && !solvedIdSet.has(String(p._id)),
+      ),
+    [filteredProblems, solvedIdSet],
   );
 
+  const handlePickRandom = () => {
+    if (unsolvedFiltered.length === 0) return;
+    const picked =
+      unsolvedFiltered[Math.floor(Math.random() * unsolvedFiltered.length)];
+    if (picked?._id) {
+      navigate(`/problem/${picked._id}`);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <AppNavbar user={user} onLogout={handleLogout} />
+    <MotionConfig reducedMotion="user">
+      <div className="nexcode-problems-page relative min-h-screen overflow-x-clip bg-[var(--lp-bg)] text-[var(--lp-text)]">
+        {/* Radial-Masked 48px Square Grid + Center-to-Edge Atmospheric Wash (Top Header Band Only) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[380px] overflow-hidden"
+        >
+          <div className="ws-hero-aura absolute inset-0" />
+          <div className="ws-hero-grid absolute inset-0" />
+        </div>
 
-      {/* Main Content */}
-      <main>
-        <Container className="pb-12">
-          {/* Compact Page Header */}
-          <div className="flex flex-col gap-3 pt-8 pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-text md:text-[32px]">
-                Problems
-              </h1>
-              <p className="mt-1.5 text-[15px] leading-[1.6] text-text-muted">
-                Filter by difficulty or topic, open a problem, and run your
-                solution on Judge0 CE.
-              </p>
+        <AppNavbar user={user} onLogout={handleLogout} />
+
+        {/* Main Content */}
+        <main className="relative z-10">
+          <Container className="pb-14">
+            {/* Practice Progress Header */}
+            <div className="flex flex-col gap-6 pt-8 pb-7 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 flex-1 lg:max-w-[600px]">
+                <h1 className="font-display text-[30px] font-bold leading-[1.1] tracking-[-0.03em] text-[var(--lp-text)] sm:text-[36px]">
+                  Problems
+                </h1>
+                <p className="mt-2 font-sans text-[15px] leading-[1.6] text-[var(--lp-text-secondary)]">
+                  Filter by difficulty or pattern, open any problem, and run
+                  live on Judge0 CE.
+                </p>
+
+                <TopicMasteryStrip
+                  problems={problems}
+                  solvedIdSet={solvedIdSet}
+                  activeTag={filters.tag}
+                  onTagSelect={(tag) => handleFilterChange('tag', tag)}
+                />
+              </div>
+
+              <div className="shrink-0">
+                <ProblemProgressCard
+                  problems={problems}
+                  solvedIdSet={solvedIdSet}
+                />
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
-              {hasActiveFilters && (
-                <span className="rounded-[4px] border border-border bg-surface px-2.5 py-1 text-text-muted">
-                  Showing {filteredProblems.length} of {problems.length}
-                </span>
-              )}
-              <span className="rounded-[4px] border border-border bg-surface px-2.5 py-1 text-text">
-                {solvedCount} / {problems.length} solved
-              </span>
-            </div>
-          </div>
-
-          {/* Filter Bar */}
-          <ProblemFilters
-            filters={filters}
-            searchQuery={searchQuery}
-            onFilterChange={handleFilterChange}
-            onSearchChange={setSearchQuery}
-            onReset={handleResetFilters}
-            hasActiveFilters={hasActiveFilters}
-          />
-
-          {/* Problems List */}
-          {loadingProblems ? (
-            <ProblemsSkeleton />
-          ) : problemsError ? (
-            <ProblemsStatePanel
-              variant="error"
-              message={problemsError}
-              onRetry={handleRetry}
-            />
-          ) : problems.length === 0 ? (
-            <ProblemsStatePanel variant="zero-data" />
-          ) : filteredProblems.length === 0 ? (
-            <ProblemsStatePanel
-              variant="filtered-empty"
+            {/* Open Canvas Filter Toolbar */}
+            <ProblemFilters
+              filters={filters}
+              searchQuery={searchQuery}
+              onFilterChange={handleFilterChange}
+              onSearchChange={setSearchQuery}
               onReset={handleResetFilters}
+              hasActiveFilters={hasActiveFilters}
+              filteredCount={filteredProblems.length}
+              totalCount={problems.length}
+              onPickRandom={handlePickRandom}
+              canPickRandom={unsolvedFiltered.length > 0}
             />
-          ) : (
-            <>
-              <ProblemTable
-                problems={filteredProblems}
-                solvedIdSet={solvedIdSet}
+
+            {/* Problems List */}
+            {loadingProblems ? (
+              <ProblemsSkeleton />
+            ) : problemsError ? (
+              <ProblemsStatePanel
+                variant="error"
+                message={problemsError}
+                onRetry={handleRetry}
               />
-              <ProblemCardList
-                problems={filteredProblems}
-                solvedIdSet={solvedIdSet}
+            ) : problems.length === 0 ? (
+              <ProblemsStatePanel variant="zero-data" />
+            ) : filteredProblems.length === 0 ? (
+              <ProblemsStatePanel
+                variant="filtered-empty"
+                onReset={handleResetFilters}
               />
-            </>
-          )}
-        </Container>
-      </main>
-    </div>
+            ) : (
+              <>
+                <ProblemTable
+                  problems={filteredProblems}
+                  solvedIdSet={solvedIdSet}
+                  activeTag={filters.tag}
+                  onTagClick={(tag) => handleFilterChange('tag', tag)}
+                />
+                <ProblemCardList
+                  problems={filteredProblems}
+                  solvedIdSet={solvedIdSet}
+                  activeTag={filters.tag}
+                  onTagClick={(tag) => handleFilterChange('tag', tag)}
+                />
+              </>
+            )}
+          </Container>
+        </main>
+      </div>
+    </MotionConfig>
   );
 }
 
