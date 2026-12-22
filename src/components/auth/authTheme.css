@@ -1,0 +1,128 @@
+/* Auth Pages (/login, /signup) — Warm Stone (Dark) & Crisp Clean (Light)
+   Scoped to .nexcode-auth-page so /, /problems, and /problem/:id are untouched. */
+
+[data-nexcode-theme='dark'] .nexcode-auth-page {
+  --lp-bg: #1b1917;
+  --lp-surface: #25221f;
+  --lp-surface-elevated: #2b2824;
+  --lp-surface-input: #1c1a18;
+  --lp-border: #3c3833;
+  --lp-border-hover: #504a43;
+  --lp-input-border: #3c3833;
+  --lp-text: #f0ece6;
+  --lp-text-secondary: #a8a096;
+  --lp-text-muted: #7c756c;
+  --lp-accent: #d4c5a3;
+  --lp-accent-fg: #1c1a18;
+  --lp-logo-from: #e0d3b6;
+  --lp-logo-to: #a89878;
+  --lp-cta-bg: #f0ece6;
+  --lp-cta-fg: #1b1917;
+  --lp-cta-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --lp-cta-shadow-hover: 0 2px 10px rgba(240, 236, 230, 0.16);
+  --lp-success: #7bc89c;
+  --lp-warning: #e5b357;
+  --lp-danger: #e07a70;
+  --lp-glow-sand: rgba(212, 197, 163, 0.07);
+  --lp-card-shadow:
+    inset 0 1px 0 rgba(240, 236, 230, 0.08),
+    0 18px 44px -16px rgba(0, 0, 0, 0.65);
+}
+
+[data-nexcode-theme='light'] .nexcode-auth-page {
+  --lp-bg: #f8fafc;
+  --lp-surface: #ffffff;
+  --lp-surface-elevated: #f1f5f9;
+  --lp-surface-input: #ffffff;
+  --lp-border: #e2e8f0;
+  --lp-border-hover: #cbd5e1;
+  --lp-input-border: #cbd5e1;
+  --lp-text: #0f172a;
+  --lp-text-secondary: #475569;
+  --lp-text-muted: #64748b;
+  --lp-accent: #1e293b;
+  --lp-accent-fg: #ffffff;
+  --lp-logo-from: #475569;
+  --lp-logo-to: #0f172a;
+  --lp-cta-bg: #0f172a;
+  --lp-cta-fg: #ffffff;
+  --lp-cta-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    0 8px 20px -6px rgba(15, 23, 42, 0.18);
+  --lp-cta-shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.18);
+  --lp-success: #15803d;
+  --lp-warning: #b45309;
+  --lp-danger: #be123c;
+  --lp-glow-sand: rgba(14, 165, 233, 0.05);
+  --lp-card-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 36px rgba(15, 23, 42, 0.06);
+}
+
+.nexcode-auth-page .auth-card {
+  background-color: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  box-shadow: var(--lp-card-shadow);
+}
+
+.auth-hero-aura {
+  background: radial-gradient(
+    ellipse 68% 52% at 50% 0%,
+    rgba(212, 197, 163, 0.14) 0%,
+    rgba(168, 146, 114, 0.055) 45%,
+    transparent 78%
+  );
+}
+
+[data-nexcode-theme='light'] .auth-hero-aura {
+  background: radial-gradient(
+    ellipse 68% 52% at 50% 0%,
+    rgba(14, 165, 233, 0.08) 0%,
+    rgba(148, 163, 184, 0.035) 48%,
+    transparent 78%
+  );
+}
+
+.auth-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(240, 236, 230, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(240, 236, 230, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 68% at 50% 0%,
+    #000 18%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 68% at 50% 0%,
+    #000 18%,
+    transparent 100%
+  );
+}
+
+[data-nexcode-theme='light'] .auth-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+}
+
+/* Explicit autofill overrides inside Auth shell */
+[data-nexcode-theme='dark'] .nexcode-auth-page input:-webkit-autofill,
+[data-nexcode-theme='dark'] .nexcode-auth-page input:-webkit-autofill:hover,
+[data-nexcode-theme='dark'] .nexcode-auth-page input:-webkit-autofill:focus,
+[data-nexcode-theme='dark'] .nexcode-auth-page input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #1c1a18 inset !important;
+  box-shadow: 0 0 0 1000px #1c1a18 inset !important;
+  -webkit-text-fill-color: #f0ece6 !important;
+  caret-color: #f0ece6 !important;
+}
+
+[data-nexcode-theme='light'] .nexcode-auth-page input:-webkit-autofill,
+[data-nexcode-theme='light'] .nexcode-auth-page input:-webkit-autofill:hover,
+[data-nexcode-theme='light'] .nexcode-auth-page input:-webkit-autofill:focus,
+[data-nexcode-theme='light'] .nexcode-auth-page input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}

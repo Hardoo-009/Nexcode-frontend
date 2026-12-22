@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import Badge from '../landing/Badge';
 
 const MODES = [
   { id: 'bfs', label: 'Graph BFS', complexity: 'Time O(V + E)' },
@@ -41,15 +40,7 @@ const DP_CELLS = [
   [10, 12, 15, 19],
 ];
 
-const DP_PATH = [
-  '0-0',
-  '0-1',
-  '1-1',
-  '2-1',
-  '2-2',
-  '3-2',
-  '3-3',
-];
+const DP_PATH = ['0-0', '0-1', '1-1', '2-1', '2-2', '3-2', '3-3'];
 
 const DP_CAPTIONS = [
   'dp[0][0] = 1 (base cell)',
@@ -127,15 +118,15 @@ function GraphBfsCanvas({ step, prefersReduced }) {
                   transition={{ duration: 0.35 }}
                   fill={
                     visited
-                      ? 'var(--lp-surface-elevated)'
-                      : 'var(--lp-bg)'
+                      ? 'color-mix(in srgb, var(--lp-success) 14%, var(--lp-surface-elevated))'
+                      : 'var(--lp-surface-input)'
                   }
                   stroke={
                     isFrontier
                       ? 'var(--lp-accent)'
                       : visited
                         ? 'var(--lp-success)'
-                        : 'var(--lp-border-hover)'
+                        : 'var(--lp-border)'
                   }
                   strokeWidth={visited ? '2' : '1.5'}
                 />
@@ -167,7 +158,7 @@ function GraphBfsCanvas({ step, prefersReduced }) {
         </svg>
       </div>
 
-      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-bg)] px-3 py-1.5 font-mono text-[11px] text-[var(--lp-text-secondary)]">
+      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 py-1.5 font-mono text-[11px] text-[var(--lp-text-secondary)]">
         {BFS_CAPTIONS[step] || BFS_CAPTIONS[0]}
       </div>
     </div>
@@ -214,7 +205,7 @@ function DpGridCanvas({ step, prefersReduced }) {
                             color: 'var(--lp-text)',
                           }
                         : {
-                            backgroundColor: 'var(--lp-bg)',
+                            backgroundColor: 'var(--lp-surface-input)',
                             borderColor: 'var(--lp-border)',
                             color: 'var(--lp-text-muted)',
                           }
@@ -228,7 +219,7 @@ function DpGridCanvas({ step, prefersReduced }) {
         </div>
       </div>
 
-      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-bg)] px-3 py-1.5 font-mono text-[11px] tabular-nums text-[var(--lp-text-secondary)]">
+      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 py-1.5 font-mono text-[11px] tabular-nums text-[var(--lp-text-secondary)]">
         {DP_CAPTIONS[step] || DP_CAPTIONS[0]}
       </div>
     </div>
@@ -298,7 +289,7 @@ function PointerFlipCanvas({ step, prefersReduced }) {
                         ? 'border-[var(--lp-accent)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text)]'
                         : isPrev
                           ? 'border-[var(--lp-warning)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text)]'
-                          : 'border-[var(--lp-border)] bg-[var(--lp-bg)] text-[var(--lp-text-secondary)]'
+                          : 'border-[var(--lp-border)] bg-[var(--lp-surface-input)] text-[var(--lp-text-secondary)]'
                     }`}
                   >
                     {val}
@@ -343,7 +334,7 @@ function PointerFlipCanvas({ step, prefersReduced }) {
         </div>
       </div>
 
-      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-bg)] px-3 py-1.5 font-mono text-[11px] text-[var(--lp-text-secondary)]">
+      <div className="rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 py-1.5 font-mono text-[11px] text-[var(--lp-text-secondary)]">
         {state.caption}
       </div>
     </div>
@@ -388,7 +379,7 @@ export default function AuthAlgorithmShowcase({
       <h2 className="mt-2 font-display text-[26px] font-bold leading-[1.16] tracking-[-0.025em] text-[var(--lp-text)]">
         {headline}
       </h2>
-      <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[var(--lp-text-muted)]">
+      <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[var(--lp-text-secondary)]">
         {subtitle}
       </p>
 
@@ -396,7 +387,7 @@ export default function AuthAlgorithmShowcase({
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="lp-card relative mt-6 overflow-hidden rounded-[16px]"
+        className="auth-card relative mt-6 overflow-hidden rounded-[16px]"
       >
         {/* Static soft radial glow strictly behind SVG/nodes */}
         <div
@@ -404,16 +395,7 @@ export default function AuthAlgorithmShowcase({
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(280px circle at 50% 52%, var(--lp-glow-cyan), transparent 72%)',
-          }}
-        />
-        {/* Crisp top-edge specular hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.4) 40%, rgba(255,255,255,0.45) 50%, rgba(56,189,248,0.4) 60%, transparent 100%)',
+              'radial-gradient(280px circle at 50% 52%, var(--lp-glow-sand), transparent 72%)',
           }}
         />
 
@@ -433,7 +415,7 @@ export default function AuthAlgorithmShowcase({
           <div
             role="group"
             aria-label="Algorithm visualizer mode"
-            className="inline-flex items-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-bg)] p-0.5 font-mono text-[10.5px]"
+            className="inline-flex items-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-0.5 font-mono text-[10.5px]"
           >
             {MODES.map((m) => {
               const active = m.id === mode;
@@ -445,7 +427,7 @@ export default function AuthAlgorithmShowcase({
                   aria-pressed={active}
                   className={`relative shrink-0 cursor-pointer rounded-[6px] px-2 py-1 font-medium whitespace-nowrap transition-colors duration-150 ${
                     active
-                      ? 'text-[var(--lp-text)]'
+                      ? 'text-[var(--lp-accent-fg)]'
                       : 'text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]'
                   }`}
                 >
@@ -457,7 +439,7 @@ export default function AuthAlgorithmShowcase({
                         stiffness: 420,
                         damping: 32,
                       }}
-                      className="absolute inset-0 rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)]"
+                      className="absolute inset-0 rounded-[6px] bg-[var(--lp-accent)]"
                     />
                   )}
                   <span className="relative z-10">{m.label}</span>
@@ -496,9 +478,16 @@ export default function AuthAlgorithmShowcase({
 
         {/* Bottom Telemetry Footer (Zero Wrapping) */}
         <div className="relative z-10 flex items-center justify-between gap-3 border-t border-[var(--lp-border)] bg-[var(--lp-surface)] px-4 py-2.5">
-          <Badge variant="accent" className="shrink-0 whitespace-nowrap">
+          <span
+            className="inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--lp-accent) 14%, transparent)',
+              color: 'var(--lp-accent)',
+            }}
+          >
             {activeModeMeta.complexity}
-          </Badge>
+          </span>
           <span className="shrink-0 font-mono text-[10.5px] whitespace-nowrap text-[var(--lp-text-muted)]">
             {isHovered ? 'Paused' : 'Interactive · Hover to pause'}
           </span>

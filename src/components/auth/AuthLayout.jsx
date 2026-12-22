@@ -4,7 +4,7 @@ import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
 import AuthAlgorithmShowcase from './AuthAlgorithmShowcase';
-import '../landing/landing.css';
+import './authTheme.css';
 
 function AuthThemePill({ theme, toggleTheme }) {
   const isLight = theme === 'light';
@@ -15,14 +15,14 @@ function AuthThemePill({ theme, toggleTheme }) {
       role="switch"
       aria-checked={isLight}
       aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-      className="relative inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] p-0.5 transition-colors duration-150 hover:border-[var(--lp-border-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lp-accent)]"
+      className="relative inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] p-0.5 transition-colors duration-150 hover:border-[var(--lp-border-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lp-accent)]"
     >
       <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
         {isLight && (
           <motion.span
             layoutId="auth-theme-thumb"
             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] shadow-xs"
+            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] shadow-xs"
           />
         )}
         <Sun
@@ -39,7 +39,7 @@ function AuthThemePill({ theme, toggleTheme }) {
           <motion.span
             layoutId="auth-theme-thumb"
             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] shadow-xs"
+            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] shadow-xs"
           />
         )}
         <Moon
@@ -66,15 +66,15 @@ export default function AuthLayout({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="nexcode-landing relative min-h-screen overflow-x-clip bg-[var(--lp-bg)] text-[var(--lp-text)]">
+      <div className="nexcode-auth-page relative min-h-screen overflow-x-clip bg-[var(--lp-bg)] text-[var(--lp-text)]">
         {/* Shared Atmospheric Canvas */}
         <div
           aria-hidden="true"
-          className="lp-hero-aura pointer-events-none fixed inset-0"
+          className="auth-hero-aura pointer-events-none fixed inset-0"
         />
         <div
           aria-hidden="true"
-          className="lp-grid-backdrop pointer-events-none fixed inset-0"
+          className="auth-hero-grid pointer-events-none fixed inset-0"
         />
 
         {/* Top Utility Header */}
@@ -117,21 +117,13 @@ export default function AuthLayout({
           >
             {/* Left Column: Elevated Auth Form Card */}
             <div className="mx-auto w-full max-w-[440px] lg:col-span-6">
-              <div className="lp-card relative overflow-hidden rounded-[16px] p-6 sm:p-8">
+              <div className="auth-card relative overflow-hidden rounded-[16px] p-6 sm:p-8">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-[inherit]"
                   style={{
                     background:
-                      'radial-gradient(340px circle at 92% 4%, var(--lp-glow-cyan), transparent 70%)',
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.4) 40%, rgba(255,255,255,0.45) 50%, rgba(56,189,248,0.4) 60%, transparent 100%)',
+                      'radial-gradient(320px circle at 92% 4%, var(--lp-glow-sand), transparent 70%)',
                   }}
                 />
                 <div className="relative z-10">{children}</div>

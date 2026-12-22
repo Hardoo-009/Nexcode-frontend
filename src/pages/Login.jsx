@@ -126,7 +126,7 @@ function Login() {
         New to Nexcode?{' '}
         <NavLink
           to="/signup"
-          className="font-medium text-[var(--lp-accent)] transition-opacity duration-150 ease-out hover:opacity-80"
+          className="font-medium text-[var(--lp-accent)] underline-offset-4 transition-opacity duration-150 ease-out hover:underline"
         >
           Create an account
         </NavLink>
