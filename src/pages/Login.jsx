@@ -48,15 +48,20 @@ function Login() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      defaultMode="bfs"
+      showcaseEyebrow="NEXCODE WORKSPACE"
+      showcaseHeadline="Think in patterns. Ship optimal code."
+      showcaseSubtitle="Pick up right where your last C++, Java, or JavaScript session left off."
+    >
       <div>
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
-          ACCOUNT ACCESS
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent)]">
+          Account Access
         </p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-text md:text-[32px]">
+        <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--lp-text)] md:text-[32px]">
           Log in to Nexcode
         </h1>
-        <p className="mt-2 text-[15px] leading-[1.6] text-text-muted">
+        <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--lp-text-muted)]">
           Enter your email and password to pick up where you left off.
         </p>
       </div>
@@ -117,11 +122,11 @@ function Login() {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-sm text-text-muted">
+      <p className="mt-6 text-center text-sm text-[var(--lp-text-muted)]">
         New to Nexcode?{' '}
         <NavLink
           to="/signup"
-          className="font-medium text-accent transition-colors duration-150 ease-out hover:text-accent-hover"
+          className="font-medium text-[var(--lp-accent)] transition-opacity duration-150 ease-out hover:opacity-80"
         >
           Create an account
         </NavLink>

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle } from 'lucide-react';
 
 const NETWORK_ERROR_FRIENDLY =
@@ -20,16 +21,37 @@ function normalizeErrorMessage(error, fallbackMessage) {
 
 export default function AuthErrorBanner({ error, fallbackMessage }) {
   const message = normalizeErrorMessage(error, fallbackMessage);
-  if (!message) return null;
 
   return (
-    <div
-      role="alert"
-      aria-live="assertive"
-      className="flex items-start gap-2.5 rounded-[6px] border border-danger/30 bg-danger/12 px-3.5 py-3 text-sm text-danger"
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>{message}</span>
-    </div>
+    <AnimatePresence initial={false}>
+      {message && (
+        <motion.div
+          role="alert"
+          aria-live="assertive"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div
+            className="flex items-start gap-2.5 rounded-[8px] border px-3.5 py-3 text-sm"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--lp-danger) 11%, transparent)',
+              borderColor:
+                'color-mix(in srgb, var(--lp-danger) 30%, transparent)',
+              color: 'var(--lp-danger)',
+            }}
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{message}</span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

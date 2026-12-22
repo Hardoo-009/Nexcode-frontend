@@ -56,15 +56,20 @@ function Signup() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      defaultMode="dp"
+      showcaseEyebrow="START PRACTICING"
+      showcaseHeadline="Master patterns, not memorised answers."
+      showcaseSubtitle="Isolated Judge0 CE execution, curated DSA tracks, and Socratic AI guidance."
+    >
       <div>
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
-          GET STARTED
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent)]">
+          Get Started
         </p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-text md:text-[32px]">
+        <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--lp-text)] md:text-[32px]">
           Create your Nexcode account
         </h1>
-        <p className="mt-2 text-[15px] leading-[1.6] text-text-muted">
+        <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--lp-text-muted)]">
           Free DSA practice with Judge0 CE execution and a context-aware AI
           tutor.
         </p>
@@ -117,7 +122,7 @@ function Signup() {
           helperContent={
             <p
               id="signup-password-hint"
-              className="mt-1.5 text-xs leading-[1.5] text-text-muted"
+              className="mt-1.5 text-xs leading-[1.5] text-[var(--lp-text-muted)]"
             >
               Use at least 8 characters. Keep it unique to Nexcode.
             </p>
@@ -146,11 +151,11 @@ function Signup() {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-sm text-text-muted">
+      <p className="mt-6 text-center text-sm text-[var(--lp-text-muted)]">
         Already have an account?{' '}
         <NavLink
           to="/login"
-          className="font-medium text-accent transition-colors duration-150 ease-out hover:text-accent-hover"
+          className="font-medium text-[var(--lp-accent)] transition-opacity duration-150 ease-out hover:opacity-80"
         >
           Log in
         </NavLink>

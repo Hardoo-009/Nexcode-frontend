@@ -77,6 +77,7 @@ const WALKTHROUGH_FRAMES = [
     chapterId: 'brute',
     time: '00:42',
     progress: 18,
+    nums: [2, 7, 11, 15],
     pointerIdx: 0,
     seenText: '{ }',
     note: 'Brute force checks every pair O(n²)',
@@ -85,6 +86,7 @@ const WALKTHROUGH_FRAMES = [
     chapterId: 'hash',
     time: '02:14',
     progress: 45,
+    nums: [2, 7, 11, 15],
     pointerIdx: 0,
     seenText: '{ 2: 0 }',
     note: 'i = 0: store 2 → 0 after lookup miss',
@@ -93,6 +95,7 @@ const WALKTHROUGH_FRAMES = [
     chapterId: 'hash',
     time: '03:50',
     progress: 68,
+    nums: [2, 7, 11, 15],
     pointerIdx: 1,
     seenText: '{ 2: 0 } → match [0, 1]',
     note: 'i = 1: need = 9 - 7 = 2 found in seen!',
@@ -101,8 +104,9 @@ const WALKTHROUGH_FRAMES = [
     chapterId: 'edge',
     time: '05:40',
     progress: 90,
-    pointerIdx: 2,
-    seenText: '{ 3: 0 } · safe order',
+    nums: [3, 3, 6, 1],
+    pointerIdx: 1,
+    seenText: '{ 3: 0 } → match [0, 1]',
     note: 'Lookup before insert protects [3, 3]',
   },
 ];
@@ -459,7 +463,7 @@ function VideoEditorialsTile() {
   }, [isPlaying, prefersReduced]);
 
   const frame = WALKTHROUGH_FRAMES[frameIdx] || WALKTHROUGH_FRAMES[0];
-  const nums = [2, 7, 11, 15];
+  const nums = frame.nums;
 
   return (
     <SpotlightCard cornerGlow="sky" className="p-6 sm:p-7 lg:col-span-5">
@@ -495,7 +499,7 @@ function VideoEditorialsTile() {
               {nums.map((val, idx) => {
                 const isPointer = idx === frame.pointerIdx;
                 return (
-                  <div key={val} className="flex flex-col items-center gap-1">
+                  <div key={`${idx}-${val}`} className="flex flex-col items-center gap-1">
                     <div
                       className={`flex h-9 w-9 items-center justify-center rounded-[7px] border font-mono text-xs font-semibold tabular-nums transition-colors duration-200 ${
                         isPointer

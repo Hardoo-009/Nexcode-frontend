@@ -1,181 +1,158 @@
 import { Link } from 'react-router';
+import { motion, MotionConfig } from 'motion/react';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
-import Badge from '../landing/Badge';
+import NexcodeLogo from '../brand/NexcodeLogo';
+import AuthAlgorithmShowcase from './AuthAlgorithmShowcase';
+import '../landing/landing.css';
 
-const PREVIEW_SUBMISSIONS = [
-  {
-    problem: 'Two Sum',
-    language: 'C++',
-    verdict: 'Accepted',
-    verdictVariant: 'success',
-    metrics: '4 ms · 13.4 MB',
-  },
-  {
-    problem: 'Valid Parentheses',
-    language: 'Java',
-    verdict: 'Accepted',
-    verdictVariant: 'success',
-    metrics: '2 ms · 41.2 MB',
-  },
-  {
-    problem: 'Merge Intervals',
-    language: 'JavaScript',
-    verdict: 'Wrong Answer',
-    verdictVariant: 'danger',
-    metrics: '14 ms · 44.0 MB',
-  },
-  {
-    problem: 'Binary Search',
-    language: 'C++',
-    verdict: 'Accepted',
-    verdictVariant: 'success',
-    metrics: '0 ms · 12.1 MB',
-  },
-];
+function AuthThemePill({ theme, toggleTheme }) {
+  const isLight = theme === 'light';
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      role="switch"
+      aria-checked={isLight}
+      aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      className="relative inline-flex h-8 cursor-pointer items-center rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] p-0.5 transition-colors duration-150 hover:border-[var(--lp-border-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lp-accent)]"
+    >
+      <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
+        {isLight && (
+          <motion.span
+            layoutId="auth-theme-thumb"
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] shadow-xs"
+          />
+        )}
+        <Sun
+          size={14}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className={`relative z-10 transition-colors duration-150 ${
+            isLight ? 'text-[var(--lp-text)]' : 'text-[var(--lp-text-muted)]'
+          }`}
+        />
+      </span>
+      <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
+        {!isLight && (
+          <motion.span
+            layoutId="auth-theme-thumb"
+            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+            className="absolute inset-0 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] shadow-xs"
+          />
+        )}
+        <Moon
+          size={14}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className={`relative z-10 transition-colors duration-150 ${
+            !isLight ? 'text-[var(--lp-text)]' : 'text-[var(--lp-text-muted)]'
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
 
-export default function AuthLayout({ children }) {
+export default function AuthLayout({
+  children,
+  defaultMode = 'bfs',
+  showcaseEyebrow = 'NEXCODE WORKSPACE',
+  showcaseHeadline = 'Think in patterns. Ship optimal code.',
+  showcaseSubtitle = 'Pick up right where your last C++, Java, or JavaScript session left off.',
+}) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="nexcode-landing relative min-h-screen bg-bg text-text lg:grid lg:grid-cols-12 [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
-      {/* Theme Toggle: Far top-right of viewport on desktop & mobile */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={
-          theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-        }
-        className="absolute top-2 right-5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:bg-surface-elevated hover:text-text md:top-3 md:right-8"
-      >
-        {theme === 'dark' ? (
-          <Sun className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <Moon className="h-4 w-4" aria-hidden="true" />
-        )}
-      </button>
+    <MotionConfig reducedMotion="user">
+      <div className="nexcode-landing relative min-h-screen overflow-x-clip bg-[var(--lp-bg)] text-[var(--lp-text)]">
+        {/* Shared Atmospheric Canvas */}
+        <div
+          aria-hidden="true"
+          className="lp-hero-aura pointer-events-none fixed inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="lp-grid-backdrop pointer-events-none fixed inset-0"
+        />
 
-      {/* Left Column: Utility Header + Centered Form */}
-      <div className="flex min-h-screen flex-col bg-bg lg:col-span-6 [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
-        <header className="flex h-14 items-center px-5 pr-16 md:h-16 md:px-8">
+        {/* Top Utility Header */}
+        <header className="relative z-20 mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex items-center gap-3">
             <Link
               to="/"
               aria-label="Nexcode home"
-              className="inline-flex items-center gap-2 font-display text-[18px] font-semibold tracking-[-0.02em] text-text"
+              className="inline-flex items-center gap-2.5 font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--lp-text)]"
             >
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-[2px] bg-accent"
-              />
+              <NexcodeLogo className="h-6 w-6 shrink-0 text-[var(--lp-text)]" />
               <span>Nexcode</span>
             </Link>
 
             <span
               aria-hidden="true"
-              className="h-4 w-px bg-border"
+              className="h-4 w-px bg-[var(--lp-border)]"
             />
 
             <Link
               to="/"
               aria-label="Back to Nexcode home"
-              className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-[13px] font-medium text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text"
+              className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Home</span>
             </Link>
           </div>
+
+          <AuthThemePill theme={theme} toggleTheme={toggleTheme} />
         </header>
 
-        <main className="flex flex-1 items-center justify-center px-5 py-10 md:px-8 md:py-12">
-          <div className="w-full max-w-[420px] lg:max-w-[400px]">{children}</div>
+        {/* Main Two-Column Auth Shell */}
+        <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1200px] items-center px-5 py-8 sm:px-8 sm:py-12">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12"
+          >
+            {/* Left Column: Elevated Auth Form Card */}
+            <div className="mx-auto w-full max-w-[440px] lg:col-span-6">
+              <div className="lp-card relative overflow-hidden rounded-[16px] p-6 sm:p-8">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[inherit]"
+                  style={{
+                    background:
+                      'radial-gradient(340px circle at 92% 4%, var(--lp-glow-cyan), transparent 70%)',
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.4) 40%, rgba(255,255,255,0.45) 50%, rgba(56,189,248,0.4) 60%, transparent 100%)',
+                  }}
+                />
+                <div className="relative z-10">{children}</div>
+              </div>
+            </div>
+
+            {/* Right Column: Live DSA Algorithm Visualizer (Desktop >= 1024px) */}
+            <aside
+              aria-label="Interactive DSA algorithm visualizer"
+              className="hidden lg:col-span-6 lg:block"
+            >
+              <AuthAlgorithmShowcase
+                defaultMode={defaultMode}
+                eyebrow={showcaseEyebrow}
+                headline={showcaseHeadline}
+                subtitle={showcaseSubtitle}
+              />
+            </aside>
+          </motion.div>
         </main>
       </div>
-
-      {/* Right Column: Quiet Submission Verdict Preview (Desktop >= 1024px) */}
-      <aside
-        aria-label="Nexcode submission history preview"
-        className="relative hidden items-center justify-center overflow-hidden border-l border-border bg-surface px-8 py-12 lg:col-span-6 lg:flex"
-      >
-        <div
-          aria-hidden="true"
-          className="bg-dot-grid pointer-events-none absolute inset-0"
-        />
-
-        <div className="relative z-10 w-full max-w-[440px]">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent">
-            JUDGE0 CE &middot; SUBMISSION LOG
-          </p>
-          <h2 className="mt-2 font-display text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-text">
-            Every attempt, saved with verdicts and runtime.
-          </h2>
-          <p className="mt-2.5 text-[14px] leading-[1.6] text-text-muted">
-            Run visible samples, submit against hidden test cases, and inspect
-            past solutions across C++, Java, and JavaScript.
-          </p>
-
-          {/* Intentionally Dark Preview Card */}
-          <div
-            data-nexcode-theme="dark"
-            className="mt-6 overflow-hidden rounded-[10px] border border-[#1e2e42] bg-[#0f1926] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-          >
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-[#1e2e42] bg-[#162334]">
-                  <th
-                    scope="col"
-                    className="px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#94a3b8]"
-                  >
-                    Problem
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#94a3b8]"
-                  >
-                    Lang
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-3 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#94a3b8]"
-                  >
-                    Verdict
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-4 py-2.5 text-right font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#94a3b8]"
-                  >
-                    Telemetry
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#1e2e42]">
-                {PREVIEW_SUBMISSIONS.map((row) => (
-                  <tr key={row.problem}>
-                    <td className="px-4 py-3 text-[13px] font-medium text-[#f2f1ec]">
-                      {row.problem}
-                    </td>
-                    <td className="px-3 py-3 font-mono text-xs text-[#94a3b8]">
-                      {row.language}
-                    </td>
-                    <td className="px-3 py-3">
-                      <Badge variant={row.verdictVariant} uppercase={false}>
-                        {row.verdict}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-[#94a3b8]">
-                      {row.metrics}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <p className="mt-3 font-mono text-[11px] text-text-muted">
-            Illustrative preview &middot; Cookie-based JWT session
-          </p>
-        </div>
-      </aside>
-    </div>
+    </MotionConfig>
   );
 }
