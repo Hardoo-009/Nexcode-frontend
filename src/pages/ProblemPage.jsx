@@ -23,6 +23,7 @@ import SolutionsPanel from '../components/problem/SolutionsPanel';
 import TestcasePanel from '../components/problem/TestcasePanel';
 import DifficultyBadge from '../components/problems/DifficultyBadge';
 import SubmissionHistory from '../components/SubmissionHistory';
+import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';
 import axiosClient from '../utils/axiosClient';
 import '../components/problem/workspaceTheme.css';
@@ -81,8 +82,12 @@ const ProblemPage = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { theme } = useTheme();
+  const { prefs: editorPrefs } = useEditorPreferences();
   const [problem, setProblem] = useState(null);
-  const [selectedLanguage, setSelectedLanguage] = useState('cpp');
+  const [selectedLanguage, setSelectedLanguage] = useState(() => {
+    const norm = normalizeLanguage(editorPrefs.defaultLanguage);
+    return ['cpp', 'java', 'javascript'].includes(norm) ? norm : 'cpp';
+  });
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [problemError, setProblemError] = useState(false);
@@ -830,16 +835,16 @@ const ProblemPage = () => {
                     }
                     options={{
                       fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: 13.5,
+                      fontSize: editorPrefs.fontSize,
                       lineHeight: 22,
                       fontLigatures: false,
-                      minimap: { enabled: false },
+                      minimap: { enabled: editorPrefs.minimap },
                       padding: { top: 14, bottom: 14 },
                       scrollBeyondLastLine: false,
                       automaticLayout: true,
-                      tabSize: 2,
+                      tabSize: editorPrefs.tabSize,
                       insertSpaces: true,
-                      wordWrap: 'on',
+                      wordWrap: editorPrefs.wordWrap,
                       lineNumbers: 'on',
                       glyphMargin: false,
                       folding: true,

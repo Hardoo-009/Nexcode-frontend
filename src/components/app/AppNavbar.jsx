@@ -6,8 +6,10 @@ import {
   ChevronDown,
   LogOut,
   Moon,
+  Settings,
   Shield,
   Sun,
+  User,
 } from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
@@ -85,10 +87,12 @@ export default function AppNavbar({
 }) {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const menuContainerRef = useRef(null);
 
   const isAdmin = user?.role === 'admin';
   const initials = getInitials(user);
+  const showAvatar = Boolean(user?.avatarUrl) && failedAvatarUrl !== user?.avatarUrl;
   const displayName =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Account';
 
@@ -181,12 +185,21 @@ export default function AppNavbar({
               compact ? 'h-8.5' : 'h-9'
             }`}
           >
-            <span
-              aria-hidden="true"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] text-[11px] font-semibold text-[var(--lp-text,var(--color-text))]"
-            >
-              {initials}
-            </span>
+            {showAvatar ? (
+              <img
+                src={user.avatarUrl}
+                alt=""
+                onError={() => setFailedAvatarUrl(user.avatarUrl)}
+                className="h-6 w-6 shrink-0 rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] text-[11px] font-semibold text-[var(--lp-text,var(--color-text))]"
+              >
+                {initials}
+              </span>
+            )}
             <span className="hidden max-w-[110px] truncate text-[13.5px] sm:inline">
               {user?.firstName || 'Account'}
             </span>
@@ -217,7 +230,36 @@ export default function AppNavbar({
                 )}
               </div>
 
-              {/* Admin Panel Link */}
+              {/* Profile & Settings Links */}
+              <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
+                <Link
+                  to="/profile"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                >
+                  <User
+                    className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
+                    aria-hidden="true"
+                  />
+                  <span>Profile</span>
+                </Link>
+
+                <Link
+                  to="/settings"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                >
+                  <Settings
+                    className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
+                    aria-hidden="true"
+                  />
+                  <span>Settings</span>
+                </Link>
+              </div>
+
+              {/* Admin Panel Link (admin role only) */}
               {isAdmin && (
                 <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
                   <Link

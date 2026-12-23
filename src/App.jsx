@@ -8,6 +8,7 @@ import { checkAuth } from './authSlice';
 import { useEffect } from 'react';
 import AdminPanel from './components/AdminPanel';
 import ProblemPage from './pages/ProblemPage';
+import SettingsPage from './pages/SettingsPage';
 import Admin from './pages/Admin';
 import AdminDelete from './components/AdminDelete';
 import AdminVideo from './components/AdminVideo';
@@ -108,6 +109,12 @@ function App() {
             ) : (
               <Navigate to="/" />
             )
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            isAuthenticated ? <SettingsPage /> : <Navigate to="/login" />
           }
         />
         <Route path="/problem/:problemId" element={<ProblemPage />}></Route>

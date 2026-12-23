@@ -1,0 +1,483 @@
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useForm, useWatch } from 'react-hook-form';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router';
+import { toast } from 'sonner';
+import {
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  Loader2,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+import { clearAuthState } from '../../authSlice';
+import axiosClient from '../../utils/axiosClient';
+
+function getPasswordStrength(password) {
+  if (!password) return 0;
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+  if (/[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
+  return score;
+}
+
+const flexPasswordWrapperClass =
+  'flex h-10 items-center gap-2 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 transition-colors focus-within:border-[var(--lp-accent)] focus-within:ring-2 focus-within:ring-[var(--lp-accent)]/20';
+
+export default function SettingsSecurityTab() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    },
+  });
+
+  const newPasswordValue = useWatch({ control, name: 'newPassword' }) || '';
+  const strength = getPasswordStrength(newPasswordValue);
+
+  useEffect(() => {
+    if (!deleteModalOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && !deletingAccount) {
+        setDeleteModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [deleteModalOpen, deletingAccount]);
+
+  const onChangePassword = async (values) => {
+    const toastId = toast.loading('Updating password...');
+    try {
+      const { data } = await axiosClient.patch('/user/password', {
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+      reset();
+      toast.success(data?.message || 'Password updated successfully', {
+        id: toastId,
+      });
+    } catch (err) {
+      console.error('Password update error:', err);
+      toast.error(
+        err.response?.data?.message || 'Failed to update password.',
+        { id: toastId },
+      );
+    }
+  };
+
+  const canDeleteAccount =
+    deletePassword.length > 0 &&
+    deleteConfirmText.trim() === 'DELETE' &&
+    !deletingAccount;
+
+  const handleDeleteAccount = async (event) => {
+    event.preventDefault();
+    if (!canDeleteAccount) return;
+
+    setDeletingAccount(true);
+    const toastId = toast.loading('Deleting account...');
+
+    try {
+      await axiosClient.delete('/user/delete', {
+        data: { password: deletePassword },
+      });
+      setDeleteModalOpen(false);
+      dispatch(clearAuthState());
+      toast.success('Account deleted', { id: toastId });
+      navigate('/', { replace: true });
+    } catch (err) {
+      console.error('Account deletion error:', err);
+      toast.error(
+        err.response?.data?.message || 'Unable to delete account.',
+        { id: toastId },
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Change Password Card */}
+      <section className="settings-card rounded-[14px] p-5 sm:p-6">
+        <h2 className="font-display text-[17px] font-semibold text-[var(--lp-text)]">
+          Change Password
+        </h2>
+        <p className="mt-0.5 font-sans text-xs text-[var(--lp-text-secondary)]">
+          Choose a strong password of at least 8 characters.
+        </p>
+
+        <form
+          onSubmit={handleSubmit(onChangePassword)}
+          className="mt-5 space-y-4"
+        >
+          <div>
+            <label
+              htmlFor="sec-current-password"
+              className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+            >
+              Current Password
+            </label>
+            <div className={flexPasswordWrapperClass}>
+              <input
+                id="sec-current-password"
+                type={showCurrent ? 'text' : 'password'}
+                autoComplete="current-password"
+                {...register('currentPassword', {
+                  required: 'Current password is required',
+                })}
+                className="w-full min-w-0 bg-transparent font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrent((p) => !p)}
+                aria-label={showCurrent ? 'Hide password' : 'Show password'}
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+              >
+                {showCurrent ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {errors.currentPassword && (
+              <p className="mt-1 font-sans text-xs text-[var(--lp-danger)]">
+                {errors.currentPassword.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="sec-new-password"
+              className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+            >
+              New Password
+            </label>
+            <div className={flexPasswordWrapperClass}>
+              <input
+                id="sec-new-password"
+                type={showNew ? 'text' : 'password'}
+                autoComplete="new-password"
+                {...register('newPassword', {
+                  required: 'New password is required',
+                  minLength: {
+                    value: 8,
+                    message: 'Password must be at least 8 characters',
+                  },
+                })}
+                className="w-full min-w-0 bg-transparent font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNew((p) => !p)}
+                aria-label={showNew ? 'Hide password' : 'Show password'}
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+              >
+                {showNew ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            {/* 3-Bar Strength Meter */}
+            {newPasswordValue.length > 0 && (
+              <div className="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
+                {[1, 2, 3].map((bar) => (
+                  <span
+                    key={bar}
+                    className="h-1 rounded-full transition-colors"
+                    style={{
+                      backgroundColor:
+                        strength >= bar
+                          ? strength === 1
+                            ? 'var(--lp-danger)'
+                            : strength === 2
+                              ? 'var(--lp-warning)'
+                              : 'var(--lp-success)'
+                          : 'var(--lp-surface-elevated)',
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
+            {errors.newPassword && (
+              <p className="mt-1 font-sans text-xs text-[var(--lp-danger)]">
+                {errors.newPassword.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="sec-confirm-password"
+              className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+            >
+              Confirm New Password
+            </label>
+            <div className={flexPasswordWrapperClass}>
+              <input
+                id="sec-confirm-password"
+                type={showConfirm ? 'text' : 'password'}
+                autoComplete="new-password"
+                {...register('confirmPassword', {
+                  required: 'Please confirm your new password',
+                  validate: (val) =>
+                    val === getValues('newPassword') ||
+                    'Passwords do not match',
+                })}
+                className="w-full min-w-0 bg-transparent font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirm((p) => !p)}
+                aria-label={showConfirm ? 'Hide password' : 'Show password'}
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+              >
+                {showConfirm ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {errors.confirmPassword && (
+              <p className="mt-1 font-sans text-xs text-[var(--lp-danger)]">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
+
+          <div className="flex justify-end border-t border-[var(--lp-border)] pt-4">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--lp-cta-bg)] px-4 font-sans text-xs font-semibold text-[var(--lp-cta-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSubmitting && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
+              <span>{isSubmitting ? 'Updating...' : 'Update Password'}</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {/* Danger Zone Card */}
+      <section
+        className="rounded-[14px] border bg-[var(--lp-surface)] p-5 sm:p-6"
+        style={{
+          borderColor: 'color-mix(in srgb, var(--lp-danger) 30%, transparent)',
+        }}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--lp-danger) 10%, var(--lp-surface-input))',
+              borderColor:
+                'color-mix(in srgb, var(--lp-danger) 28%, transparent)',
+              color: 'var(--lp-danger)',
+            }}
+          >
+            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[17px] font-semibold text-[var(--lp-text)]">
+              Danger Zone
+            </h2>
+            <p className="mt-1 font-sans text-xs leading-relaxed text-[var(--lp-text-secondary)]">
+              Permanently deleting your account removes your profile, avatar,
+              and all submission history. This action cannot be undone.
+            </p>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletePassword('');
+                  setDeleteConfirmText('');
+                  setDeleteModalOpen(true);
+                }}
+                style={{
+                  backgroundColor: 'var(--lp-danger)',
+                  color: '#ffffff',
+                }}
+                className="inline-flex h-9 cursor-pointer items-center rounded-[8px] px-4 font-sans text-xs font-semibold transition-opacity hover:opacity-90"
+              >
+                Delete Account
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Portaled Delete Account Confirmation Modal */}
+      {deleteModalOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-modal-title"
+            className="nexcode-settings-page fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px] sm:p-6"
+            onClick={() => {
+              if (!deletingAccount) setDeleteModalOpen(false);
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="settings-card w-full max-w-[440px] overflow-hidden rounded-xl p-5 text-[var(--lp-text)] shadow-2xl sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border"
+                    style={{
+                      backgroundColor:
+                        'color-mix(in srgb, var(--lp-danger) 12%, var(--lp-surface-input))',
+                      borderColor:
+                        'color-mix(in srgb, var(--lp-danger) 30%, transparent)',
+                      color: 'var(--lp-danger)',
+                    }}
+                  >
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3
+                      id="delete-account-modal-title"
+                      className="font-display text-[17px] font-semibold text-[var(--lp-text)]"
+                    >
+                      Delete your account?
+                    </h3>
+                    <p className="mt-1 font-sans text-xs leading-relaxed text-[var(--lp-text-secondary)]">
+                      Enter your password and type{' '}
+                      <strong className="font-mono text-[var(--lp-text)]">
+                        DELETE
+                      </strong>{' '}
+                      to confirm permanent removal.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={deletingAccount}
+                  onClick={() => setDeleteModalOpen(false)}
+                  aria-label="Close modal"
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <form onSubmit={handleDeleteAccount} className="mt-5 space-y-3.5">
+                <div>
+                  <label
+                    htmlFor="del-account-password"
+                    className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                  >
+                    Current Password
+                  </label>
+                  <input
+                    id="del-account-password"
+                    type="password"
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Enter your password"
+                    required
+                    className="w-full rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 py-2 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:border-[var(--lp-danger)] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="del-account-confirm"
+                    className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                  >
+                    Type DELETE to confirm
+                  </label>
+                  <input
+                    id="del-account-confirm"
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="DELETE"
+                    required
+                    className="w-full rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 py-2 font-mono text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:border-[var(--lp-danger)] focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    disabled={deletingAccount}
+                    onClick={() => setDeleteModalOpen(false)}
+                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 font-sans text-xs font-medium text-[var(--lp-text)] hover:border-[var(--lp-border-hover)] disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!canDeleteAccount}
+                    style={{
+                      backgroundColor: 'var(--lp-danger)',
+                      color: '#ffffff',
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-4 font-sans text-xs font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    {deletingAccount && (
+                      <Loader2
+                        className="h-3.5 w-3.5 animate-spin"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {deletingAccount
+                        ? 'Deleting...'
+                        : 'Permanently Delete Account'}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
