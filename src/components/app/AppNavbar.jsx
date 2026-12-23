@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import {
   ArrowLeft,
   ChevronDown,
@@ -284,6 +285,7 @@ export default function AppNavbar({
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
+                    toast.success('Logged out successfully');
                     onLogout();
                   }}
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_10%,transparent)] hover:text-[var(--lp-danger,var(--color-danger))]"

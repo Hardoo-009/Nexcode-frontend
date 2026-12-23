@@ -1,5 +1,6 @@
 import Editor from '@monaco-editor/react';
 import { motion, MotionConfig } from 'motion/react';
+import { toast } from 'sonner';
 import {
   AlertCircle,
   Film,
@@ -44,7 +45,8 @@ function getStarterCodeForLanguage(starterCodeList, lang) {
   const match = starterCodeList.find(
     (sc) => normalizeLanguage(sc.language) === target,
   );
-  return (match || starterCodeList[0])?.boilerplateCode || '';
+  const entry = match || starterCodeList[0];
+  return entry?.boilerplateCode ?? entry?.initialCode ?? '';
 }
 
 function normalizeTags(tags) {
@@ -186,6 +188,7 @@ const ProblemPage = () => {
     if (editorRef.current) {
       editorRef.current.setValue(starter);
     }
+    toast('Editor reset to starter code');
   };
 
   const handleEditorBeforeMount = (monaco) => {
@@ -828,6 +831,14 @@ const ProblemPage = () => {
                     beforeMount={handleEditorBeforeMount}
                     onChange={handleEditorChange}
                     onMount={handleEditorDidMount}
+                    loading={
+                      <div className="flex h-full w-full flex-col gap-3 bg-[var(--lp-surface-well)] p-5">
+                        <div className="nx-skeleton h-4 w-2/3 rounded-[6px]" />
+                        <div className="nx-skeleton h-4 w-1/2 rounded-[6px]" />
+                        <div className="nx-skeleton h-4 w-3/5 rounded-[6px]" />
+                        <div className="nx-skeleton h-4 w-2/5 rounded-[6px]" />
+                      </div>
+                    }
                     theme={
                       theme === 'light'
                         ? 'nexcode-crisp-light'

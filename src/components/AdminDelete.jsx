@@ -1,126 +1,418 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Inbox,
+  RotateCcw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
+import AdminConfirmModal from './admin/AdminConfirmModal';
+import AdminShell from './admin/AdminShell';
+import Skeleton from './landing/Skeleton';
+import DifficultyBadge from './problems/DifficultyBadge';
 import axiosClient from '../utils/axiosClient';
+import { normalizeTags } from '../utils/problemTags';
+
+const SKELETON_ROWS = [1, 2, 3, 4, 5];
 
 const AdminDelete = () => {
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [targetProblem, setTargetProblem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   const fetchProblems = async () => {
     try {
       setLoading(true);
+      setError(null);
       const { data } = await axiosClient.get('/problem/getallproblem');
-      setProblems(data.getProblem);
+      setProblems(Array.isArray(data?.getProblem) ? data.getProblem : []);
     } catch (err) {
-      setError('Failed to fetch problems');
+      setError('Failed to fetch problems.');
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
+
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchProblems();
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await axiosClient.get('/problem/getallproblem');
+        if (!cancelled) {
+          setProblems(Array.isArray(data?.getProblem) ? data.getProblem : []);
+          setError(null);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) {
+          setError('Failed to fetch problems.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this problem?'))
-      return;
+  const filteredProblems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return problems;
+    return problems.filter((problem) => {
+      const titleMatch = String(problem.title || '')
+        .toLowerCase()
+        .includes(q);
+      const tagMatch = normalizeTags(problem.tags).some((tag) =>
+        tag.toLowerCase().includes(q),
+      );
+      return titleMatch || tagMatch;
+    });
+  }, [problems, searchQuery]);
+
+  const handleConfirmDelete = async () => {
+    if (!targetProblem || deleting) return;
+    setDeleting(true);
+    setFeedback(null);
 
     try {
-      await axiosClient.delete(`/problem/delete/${id}`);
-      setProblems(problems.filter((problem) => problem._id !== id));
+      await axiosClient.delete(`/problem/delete/${targetProblem._id}`);
+      setProblems((prev) =>
+        prev.filter((problem) => problem._id !== targetProblem._id),
+      );
+      toast.success('Problem deleted');
+      setFeedback({
+        type: 'success',
+        message: `Deleted "${targetProblem.title}".`,
+      });
+      setTargetProblem(null);
     } catch (err) {
-      setError('Failed to delete problem');
       console.error(err);
+      const errMessage =
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Failed to delete problem. Please try again.';
+      toast.error(errMessage);
+      setFeedback({
+        type: 'error',
+        message: errMessage,
+      });
+      setTargetProblem(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <span className="loading loading-spinner loading-lg"></span>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="alert alert-error shadow-lg my-4">
+  return (
+    <AdminShell
+      backTo="/admin"
+      backLabel="Admin Panel"
+      breadcrumb="Delete Problems"
+    >
+      {/* Header */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="stroke-current shrink-0 h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
+          <h1 className="font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--lp-text)] sm:text-[30px]">
+            Delete Problems
+          </h1>
+          <p className="mt-1 font-sans text-[14px] text-[var(--lp-text-secondary)]">
+            Search the problem bank and permanently remove problems.
+          </p>
+        </div>
+
+        {!loading && !error && (
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3 py-1 font-mono text-xs tabular-nums text-[var(--lp-text)]">
+            {filteredProblems.length}
+            <span className="font-sans text-[var(--lp-text-secondary)]">
+              {filteredProblems.length === 1 ? 'problem' : 'problems'}
+            </span>
+          </span>
+        )}
+      </div>
+
+      {/* Inline Feedback Banner */}
+      {feedback && (
+        <div
+          role="status"
+          className="mb-5 flex items-center justify-between gap-3 rounded-[10px] border px-4 py-3 font-sans text-[13.5px]"
+          style={{
+            backgroundColor: `color-mix(in srgb, ${
+              feedback.type === 'success'
+                ? 'var(--lp-success)'
+                : 'var(--lp-danger)'
+            } 10%, var(--lp-surface))`,
+            borderColor: `color-mix(in srgb, ${
+              feedback.type === 'success'
+                ? 'var(--lp-success)'
+                : 'var(--lp-danger)'
+            } 30%, transparent)`,
+            color:
+              feedback.type === 'success'
+                ? 'var(--lp-success)'
+                : 'var(--lp-danger)',
+          }}
+        >
+          <div className="flex items-center gap-2.5">
+            {feedback.type === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span className="text-[var(--lp-text)]">{feedback.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss notification"
+            className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <span>{error}</span>
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {/* Search Bar */}
+      <div className="mb-5">
+        <div className="relative max-w-md">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--lp-text-muted)]"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search problems by title or tag..."
+            aria-label="Search problems by title or tag"
+            className="h-10 w-full rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] pr-9 pl-10 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] transition-colors focus:border-[var(--lp-accent)] focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Delete Problems</h1>
-      </div>
+      {/* Content */}
+      {loading ? (
+        <div
+          aria-busy="true"
+          aria-label="Loading problems"
+          className="admin-card overflow-hidden rounded-[12px]"
+        >
+          <div className="divide-y divide-[var(--lp-border)]">
+            {SKELETON_ROWS.map((row) => (
+              <div
+                key={row}
+                className="flex items-center justify-between gap-4 px-5 py-4"
+              >
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-4 w-6" />
+                  <Skeleton className="h-4 w-44" />
+                </div>
+                <Skeleton className="h-5 w-16 rounded-[6px]" />
+                <Skeleton className="hidden h-5 w-24 rounded-[6px] sm:block" />
+                <Skeleton className="h-8 w-20 rounded-[7px]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : error ? (
+        <div
+          role="alert"
+          className="admin-card rounded-[12px] p-8 text-center"
+        >
+          <div
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-[8px] border"
+            style={{
+              backgroundColor:
+                'color-mix(in srgb, var(--lp-danger) 10%, var(--lp-surface-input))',
+              borderColor:
+                'color-mix(in srgb, var(--lp-danger) 30%, transparent)',
+              color: 'var(--lp-danger)',
+            }}
+          >
+            <AlertCircle className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <p className="mt-3 font-sans text-sm font-medium text-[var(--lp-text)]">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={fetchProblems}
+            className="mt-4 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 font-sans text-xs font-medium text-[var(--lp-text)] hover:border-[var(--lp-border-hover)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Try again</span>
+          </button>
+        </div>
+      ) : filteredProblems.length === 0 ? (
+        <div className="admin-card rounded-[12px] p-10 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] text-[var(--lp-text-muted)]">
+            <Inbox className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h2 className="mt-3.5 font-display text-[17px] font-semibold text-[var(--lp-text)]">
+            {searchQuery ? 'No matching problems' : 'No problems found'}
+          </h2>
+          <p className="mt-1 font-sans text-[13.5px] text-[var(--lp-text-secondary)]">
+            {searchQuery
+              ? 'Try clearing your search or searching by another tag.'
+              : 'Create a problem first to manage it here.'}
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Stacked Cards (< 768px) */}
+          <div className="admin-card divide-y divide-[var(--lp-border)] overflow-hidden rounded-[12px] md:hidden">
+            {filteredProblems.map((problem, index) => {
+              const tags = normalizeTags(problem.tags);
+              return (
+                <div key={problem._id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="font-mono text-[11px] tabular-nums text-[var(--lp-text-muted)]">
+                        #{String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h2 className="mt-0.5 font-sans text-[15px] font-medium text-[var(--lp-text)]">
+                        {problem.title}
+                      </h2>
+                    </div>
 
-      <div className="overflow-x-auto">
-        <table className="table table-zebra w-full">
-          <thead>
-            <tr>
-              <th className="w-1/12">#</th>
-              <th className="w-4/12">Title</th>
-              <th className="w-2/12">Difficulty</th>
-              <th className="w-3/12">Tags</th>
-              <th className="w-2/12">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {problems.map((problem, index) => (
-              <tr key={problem._id}>
-                <th>{index + 1}</th>
-                <td>{problem.title}</td>
-                <td>
-                  <span
-                    className={`badge ${
-                      problem.difficulty === 'Easy'
-                        ? 'badge-success'
-                        : problem.difficulty === 'Medium'
-                          ? 'badge-warning'
-                          : 'badge-error'
-                    }`}
-                  >
-                    {problem.difficulty}
-                  </span>
-                </td>
-                <td>
-                  <span className="badge badge-outline">{problem.tags}</span>
-                </td>
-                <td>
-                  <div className="flex space-x-2">
                     <button
-                      onClick={() => handleDelete(problem._id)}
-                      className="btn btn-sm btn-error"
+                      type="button"
+                      onClick={() => setTargetProblem(problem)}
+                      style={{
+                        borderColor:
+                          'color-mix(in srgb, var(--lp-danger) 35%, transparent)',
+                        color: 'var(--lp-danger)',
+                      }}
+                      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border bg-[var(--lp-surface-input)] px-2.5 font-sans text-xs font-medium whitespace-nowrap transition-colors hover:bg-[color-mix(in_srgb,var(--lp-danger)_10%,transparent)]"
                     >
-                      Delete
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Delete</span>
                     </button>
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <DifficultyBadge difficulty={problem.difficulty} />
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-[6px] bg-[var(--lp-surface-tag)] px-2 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="admin-card hidden overflow-hidden rounded-[12px] md:block">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="h-10 border-b border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lp-text-muted)]">
+                  <th scope="col" className="w-14 px-5">
+                    #
+                  </th>
+                  <th scope="col" className="px-4">
+                    Title
+                  </th>
+                  <th scope="col" className="w-36 px-4">
+                    Difficulty
+                  </th>
+                  <th scope="col" className="px-4">
+                    Tags
+                  </th>
+                  <th scope="col" className="w-32 px-5 text-right">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--lp-border)]">
+                {filteredProblems.map((problem, index) => {
+                  const tags = normalizeTags(problem.tags);
+                  return (
+                    <tr
+                      key={problem._id}
+                      className="transition-colors duration-150 hover:bg-[var(--lp-surface-elevated)]/65"
+                    >
+                      <td className="px-5 py-3.5 font-mono text-xs tabular-nums text-[var(--lp-text-muted)]">
+                        {String(index + 1).padStart(2, '0')}
+                      </td>
+                      <td className="px-4 py-3.5 font-sans text-[14px] font-medium text-[var(--lp-text)]">
+                        {problem.title}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <DifficultyBadge difficulty={problem.difficulty} />
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-[6px] bg-[var(--lp-surface-tag)] px-2 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setTargetProblem(problem)}
+                          style={{
+                            borderColor:
+                              'color-mix(in srgb, var(--lp-danger) 35%, transparent)',
+                            color: 'var(--lp-danger)',
+                          }}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border bg-[var(--lp-surface-input)] px-3 font-sans text-xs font-medium whitespace-nowrap transition-colors hover:bg-[color-mix(in_srgb,var(--lp-danger)_10%,transparent)]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Delete</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <AdminConfirmModal
+        open={Boolean(targetProblem)}
+        title={
+          targetProblem ? `Delete "${targetProblem.title}"?` : 'Delete problem?'
+        }
+        description="This action cannot be undone. The problem and its test cases will be permanently removed."
+        confirmLabel="Confirm Delete"
+        loading={deleting}
+        onCancel={() => setTargetProblem(null)}
+        onConfirm={handleConfirmDelete}
+      />
+    </AdminShell>
   );
 };
 

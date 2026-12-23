@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import {
   ArrowDown,
   ArrowRight,
@@ -385,6 +386,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
       await navigator.clipboard.writeText(text);
 
       setCopiedMessage(index);
+      toast.success('Response copied to clipboard');
 
       setTimeout(() => {
         setCopiedMessage(null);
