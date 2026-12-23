@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import TopicIcon from '../../utils/topicIcons';
 
 const TOPIC_LABELS = {
   array: 'Array',
@@ -76,8 +77,13 @@ export default function ProfileMasteryRow({
               return (
                 <div key={item.topic || item.tag || idx}>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
-                    <span className="font-sans font-medium text-[var(--lp-text)]">
-                      {formatTopicName(item.topic || item.tag)}
+                    <span className="inline-flex items-center gap-1.5 font-sans font-medium text-[var(--lp-text)]">
+                      <TopicIcon
+                        tag={item.topic || item.tag}
+                        size={14}
+                        className="text-[var(--lp-accent)]"
+                      />
+                      <span>{formatTopicName(item.topic || item.tag)}</span>
                     </span>
                     <span className="font-mono tabular-nums text-[var(--lp-text-secondary)]">
                       {solved}

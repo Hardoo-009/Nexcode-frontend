@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 import { normalizeTags } from '../../utils/problemTags';
+import TopicIcon from '../../utils/topicIcons';
 import DifficultyBadge from '../problems/DifficultyBadge';
 
 function getStatusMeta(status) {
@@ -397,9 +398,10 @@ export default function ProfileActivityFeed({
                           {tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-[6px] bg-[var(--lp-surface-tag)] px-2 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                              className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--lp-surface-tag)] px-2 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
                             >
-                              {tag}
+                              <TopicIcon tag={tag} size={12} />
+                              <span>{tag}</span>
                             </span>
                           ))}
                         </div>

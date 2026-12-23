@@ -1,11 +1,11 @@
 import {
   ArrowRight,
-  CheckCircle2,
+  CheckCircle,
+  CircleNotch,
   Clock,
-  Inbox,
-  Loader2,
+  Tray,
   XCircle,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 
 export default function ResultPanel({
@@ -16,8 +16,10 @@ export default function ResultPanel({
   if (submitting) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-        <Loader2
-          className="h-5 w-5 animate-spin text-[var(--lp-accent)]"
+        <CircleNotch
+          size={20}
+          weight="bold"
+          className="animate-spin text-[var(--lp-accent)]"
           aria-hidden="true"
         />
         <p className="mt-3 font-sans text-xs text-[var(--lp-text-muted)]">
@@ -31,7 +33,7 @@ export default function ResultPanel({
     return (
       <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
         <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--lp-border-well)] bg-[var(--lp-surface-well)] text-[var(--lp-text-muted)]">
-          <Inbox className="h-5 w-5" aria-hidden="true" />
+          <Tray size={20} weight="duotone" aria-hidden="true" />
         </div>
         <h3 className="mt-4 font-display text-[17px] font-semibold text-[var(--lp-text)]">
           No submission result yet.
@@ -68,11 +70,11 @@ export default function ResultPanel({
       >
         <div className="flex items-center gap-2.5">
           {isAccepted ? (
-            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <CheckCircle size={20} weight="duotone" className="shrink-0" aria-hidden="true" />
           ) : isTle ? (
-            <Clock className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <Clock size={20} weight="duotone" className="shrink-0" aria-hidden="true" />
           ) : (
-            <XCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <XCircle size={20} weight="duotone" className="shrink-0" aria-hidden="true" />
           )}
           <h3 className="font-display text-[18px] font-semibold">
             {isAccepted ? 'Accepted' : errorLabel}
@@ -125,7 +127,7 @@ export default function ResultPanel({
             className="inline-flex cursor-pointer items-center gap-1.5 font-sans text-xs font-medium text-[var(--lp-accent)] underline-offset-4 transition-opacity duration-150 hover:underline"
           >
             <span>View all submissions</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight size={14} weight="duotone" aria-hidden="true" />
           </button>
         </div>
       )}

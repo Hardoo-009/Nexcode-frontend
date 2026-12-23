@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy } from '@phosphor-icons/react';
 
 function formatLanguageLabel(lang) {
   const normalized = String(lang || '').trim().toLowerCase();
@@ -142,7 +142,9 @@ export default function SolutionsPanel({ problemTitle, solutions = [] }) {
             {isCopied ? (
               <>
                 <Check
-                  className="h-3.5 w-3.5 text-[var(--lp-success)]"
+                  size={14}
+                  weight="bold"
+                  className="text-[var(--lp-success)]"
                   aria-hidden="true"
                 />
                 <span className="text-[var(--lp-success)]">Copied</span>
@@ -150,7 +152,9 @@ export default function SolutionsPanel({ problemTitle, solutions = [] }) {
             ) : (
               <>
                 <Copy
-                  className="h-3.5 w-3.5 text-[var(--lp-text-muted)]"
+                  size={14}
+                  weight="duotone"
+                  className="text-[var(--lp-text-muted)]"
                   aria-hidden="true"
                 />
                 <span>Copy code</span>

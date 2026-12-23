@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle, CircleNotch, XCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 
@@ -12,8 +12,10 @@ export default function TestcasePanel({
   if (running) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-        <Loader2
-          className="h-5 w-5 animate-spin text-[var(--lp-accent)]"
+        <CircleNotch
+          size={20}
+          weight="bold"
+          className="animate-spin text-[var(--lp-accent)]"
           aria-hidden="true"
         />
         <p className="mt-3 font-sans text-xs text-[var(--lp-text-muted)]">
@@ -37,7 +39,7 @@ export default function TestcasePanel({
             color: 'var(--lp-danger)',
           }}
         >
-          <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <XCircle size={17} weight="duotone" className="mt-0.5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-sans font-semibold">Execution failed</p>
             <p className="mt-1 font-mono text-xs">{runResult.error}</p>
@@ -77,9 +79,9 @@ export default function TestcasePanel({
         >
           <div className="flex items-center gap-2 font-sans text-sm font-medium">
             {runResult.success ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <CheckCircle size={17} weight="duotone" className="shrink-0" aria-hidden="true" />
             ) : (
-              <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <XCircle size={17} weight="duotone" className="shrink-0" aria-hidden="true" />
             )}
             <span>
               {runResult.success
@@ -134,13 +136,17 @@ export default function TestcasePanel({
                 >
                   {hasResult &&
                     (passed ? (
-                      <CheckCircle2
-                        className="h-3.5 w-3.5 text-[var(--lp-success)]"
+                      <CheckCircle
+                        size={14}
+                        weight="duotone"
+                        className="text-[var(--lp-success)]"
                         aria-hidden="true"
                       />
                     ) : (
                       <XCircle
-                        className="h-3.5 w-3.5 text-[var(--lp-danger)]"
+                        size={14}
+                        weight="duotone"
+                        className="text-[var(--lp-danger)]"
                         aria-hidden="true"
                       />
                     ))}

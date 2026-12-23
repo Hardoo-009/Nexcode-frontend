@@ -1,6 +1,7 @@
-import { Check } from 'lucide-react';
+import { CheckCircle } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { normalizeTags } from '../../utils/problemFilters';
+import TopicIcon from '../../utils/topicIcons';
 import DifficultyBadge from './DifficultyBadge';
 
 export default function ProblemCardList({
@@ -32,16 +33,12 @@ export default function ProblemCardList({
               <div className="shrink-0">
                 {isSolved ? (
                   <span
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor:
-                        'color-mix(in srgb, var(--lp-success) 16%, transparent)',
-                      color: 'var(--lp-success)',
-                    }}
+                    className="inline-flex h-5 w-5 items-center justify-center"
+                    style={{ color: 'var(--lp-success)' }}
                   >
-                    <Check
-                      className="h-3.5 w-3.5"
-                      strokeWidth={2.5}
+                    <CheckCircle
+                      size={18}
+                      weight="duotone"
                       aria-hidden="true"
                     />
                     <span className="sr-only">Solved</span>
@@ -67,13 +64,14 @@ export default function ProblemCardList({
                     key={tag}
                     type="button"
                     onClick={() => onTagClick?.(isTagActive ? 'all' : tag)}
-                    className={`cursor-pointer rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
                       isTagActive
                         ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
                         : 'bg-[var(--lp-surface-tag)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
                     }`}
                   >
-                    {tag}
+                    <TopicIcon tag={tag} size={12} />
+                    <span>{tag}</span>
                   </button>
                 );
               })}

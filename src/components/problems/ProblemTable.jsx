@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router';
 import { normalizeTags } from '../../utils/problemFilters';
+import TopicIcon from '../../utils/topicIcons';
 import DifficultyBadge from './DifficultyBadge';
 
 export default function ProblemTable({
@@ -70,16 +71,12 @@ export default function ProblemTable({
                   <td className="px-2 py-3.5 align-middle">
                     {isSolved ? (
                       <span
-                        className="inline-flex h-5 w-5 items-center justify-center rounded-full"
-                        style={{
-                          backgroundColor:
-                            'color-mix(in srgb, var(--lp-success) 16%, transparent)',
-                          color: 'var(--lp-success)',
-                        }}
+                        className="inline-flex h-5 w-5 items-center justify-center"
+                        style={{ color: 'var(--lp-success)' }}
                       >
-                        <Check
-                          className="h-3.5 w-3.5"
-                          strokeWidth={2.5}
+                        <CheckCircle
+                          size={18}
+                          weight="duotone"
                           aria-hidden="true"
                         />
                         <span className="sr-only">Solved</span>
@@ -119,13 +116,14 @@ export default function ProblemTable({
                                 e.stopPropagation();
                                 onTagClick?.(isTagActive ? 'all' : tag);
                               }}
-                              className={`cursor-pointer rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
                                 isTagActive
                                   ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
                                   : 'bg-[var(--lp-surface-tag)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
                               }`}
                             >
-                              {tag}
+                              <TopicIcon tag={tag} size={12} />
+                              <span>{tag}</span>
                             </button>
                           );
                         })}
@@ -150,13 +148,14 @@ export default function ProblemTable({
                               e.stopPropagation();
                               onTagClick?.(isTagActive ? 'all' : tag);
                             }}
-                            className={`cursor-pointer rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
+                            className={`inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 font-sans text-[11.5px] font-medium transition-colors duration-150 ${
                               isTagActive
                                 ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
                                 : 'bg-[var(--lp-surface-tag)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
                             }`}
                           >
-                            {tag}
+                            <TopicIcon tag={tag} size={12} />
+                            <span>{tag}</span>
                           </button>
                         );
                       })}
@@ -166,7 +165,7 @@ export default function ProblemTable({
                   <td className="px-4 py-3.5 text-right align-middle">
                     <span className="inline-flex -translate-x-1 items-center gap-1 font-sans text-xs font-medium text-[var(--lp-accent)] opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-x-0 group-hover:opacity-100">
                       <span>{isSolved ? 'Review' : 'Solve'}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowRight size={14} weight="duotone" aria-hidden="true" />
                     </span>
                   </td>
                 </motion.tr>

@@ -12,7 +12,6 @@ import {
   GithubLogo,
   LinkedinLogo,
   ShieldCheck,
-  Trash,
   Trophy,
 } from '@phosphor-icons/react';
 import { updateUserAvatar } from '../../authSlice';
@@ -53,7 +52,6 @@ export default function ProfileIdentityHero({
   const dispatch = useDispatch();
   const fileInputRef = useRef(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [removingAvatar, setRemovingAvatar] = useState(false);
   const [failedUrl, setFailedUrl] = useState(null);
 
   const initials = getInitials(user);
@@ -148,32 +146,14 @@ export default function ProfileIdentityHero({
     }
   };
 
-  const handleRemoveAvatar = async () => {
-    if (removingAvatar || uploadingAvatar) return;
-    setRemovingAvatar(true);
-    const toastId = toast.loading('Removing profile photo...');
-
-    try {
-      await axiosClient.delete('/user/avatar');
-      dispatch(updateUserAvatar(null));
-      onAvatarUpdated?.(null);
-      toast.success('Profile photo removed', { id: toastId });
-    } catch (err) {
-      console.error('Remove avatar error:', err);
-      toast.error(
-        err.response?.data?.message || 'Unable to remove profile photo.',
-        { id: toastId },
-      );
-    } finally {
-      setRemovingAvatar(false);
-    }
-  };
+  const hasSocialLinks =
+    isSafeHttpUrl(user?.githubUrl) || isSafeHttpUrl(user?.linkedinUrl);
 
   return (
     <section className="profile-card rounded-[14px] p-5 sm:p-6">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: Avatar + Identity */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
+        {/* Left: Avatar + 3-Row Identity Block */}
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
           <div className="relative h-[72px] w-[72px] shrink-0">
             <input
               ref={fileInputRef}
@@ -202,7 +182,7 @@ export default function ProfileIdentityHero({
 
             <button
               type="button"
-              disabled={uploadingAvatar || removingAvatar}
+              disabled={uploadingAvatar}
               onClick={() => fileInputRef.current?.click()}
               aria-label="Change profile photo"
               title="Upload photo (JPG, PNG, WebP up to 5 MB)"
@@ -216,9 +196,10 @@ export default function ProfileIdentityHero({
             </button>
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
+            {/* Row 1: Identity */}
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--lp-text)] sm:text-[25px]">
+              <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-[var(--lp-text)]">
                 {fullName}
               </h1>
 
@@ -228,86 +209,94 @@ export default function ProfileIdentityHero({
                   <span>Admin</span>
                 </span>
               )}
-
-              <Link
-                to="/settings"
-                className="group inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
-              >
-                <GearSix
-                  size={13}
-                  weight="duotone"
-                  className="transition-transform duration-200 motion-safe:group-hover:rotate-45"
-                  aria-hidden="true"
-                />
-                <span>Edit Settings</span>
-              </Link>
             </div>
 
-            {user?.emailId && (
-              <p className="mt-0.5 truncate font-sans text-[13.5px] text-[var(--lp-text-secondary)]">
-                {user.emailId}
-              </p>
-            )}
-
+            {/* Row 2: Bio */}
             {user?.bio && (
-              <p className="mt-2 max-w-xl font-sans text-sm leading-relaxed text-[var(--lp-text-secondary)]">
+              <p className="mt-1.5 max-w-xl font-sans text-sm leading-relaxed text-[var(--lp-text-secondary)]">
                 {user.bio}
               </p>
             )}
 
-            {(isSafeHttpUrl(user?.githubUrl) ||
-              isSafeHttpUrl(user?.linkedinUrl)) && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                {isSafeHttpUrl(user?.githubUrl) && (
-                  <a
-                    href={user.githubUrl.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
-                  >
-                    <GithubLogo size={14} weight="duotone" aria-hidden="true" />
-                    <span>GitHub</span>
-                    <ArrowUpRight size={12} weight="bold" className="text-[var(--lp-text-muted)]" aria-hidden="true" />
-                  </a>
-                )}
-                {isSafeHttpUrl(user?.linkedinUrl) && (
-                  <a
-                    href={user.linkedinUrl.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
-                  >
-                    <LinkedinLogo size={14} weight="duotone" aria-hidden="true" />
-                    <span>LinkedIn</span>
-                    <ArrowUpRight size={12} weight="bold" className="text-[var(--lp-text-muted)]" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Row 3: Unified Meta & Social Links */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-sans text-xs text-[var(--lp-text-muted)]">
+              {user?.emailId && (
+                <span className="truncate">{user.emailId}</span>
+              )}
 
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs text-[var(--lp-text-muted)]">
-              {memberSince && <span>Member since {memberSince}</span>}
-
-              {user?.avatarUrl && (
+              {memberSince && (
                 <>
-                  {memberSince && <span aria-hidden="true">&middot;</span>}
-                  <button
-                    type="button"
-                    disabled={removingAvatar || uploadingAvatar}
-                    onClick={handleRemoveAvatar}
-                    className="inline-flex cursor-pointer items-center gap-1 text-[var(--lp-text-muted)] transition-colors hover:text-[var(--lp-danger)] disabled:opacity-50"
-                  >
-                    <Trash size={13} weight="duotone" aria-hidden="true" />
-                    <span>{removingAvatar ? 'Removing...' : 'Remove photo'}</span>
-                  </button>
+                  {user?.emailId && <span aria-hidden="true">&middot;</span>}
+                  <span>Joined {memberSince}</span>
+                </>
+              )}
+
+              {hasSocialLinks && (
+                <>
+                  {(user?.emailId || memberSince) && (
+                    <span
+                      aria-hidden="true"
+                      className="hidden h-3.5 w-px bg-[var(--lp-border)] sm:block"
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isSafeHttpUrl(user?.githubUrl) && (
+                      <a
+                        href={user.githubUrl.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
+                      >
+                        <GithubLogo size={14} weight="duotone" aria-hidden="true" />
+                        <span>GitHub</span>
+                        <ArrowUpRight
+                          size={12}
+                          weight="bold"
+                          className="text-[var(--lp-text-muted)]"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    )}
+                    {isSafeHttpUrl(user?.linkedinUrl) && (
+                      <a
+                        href={user.linkedinUrl.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
+                      >
+                        <LinkedinLogo size={14} weight="duotone" aria-hidden="true" />
+                        <span>LinkedIn</span>
+                        <ArrowUpRight
+                          size={12}
+                          weight="bold"
+                          className="text-[var(--lp-text-muted)]"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    )}
+                  </div>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Right: 3 Compact Streak & Acceptance Cards */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-auto lg:min-w-[440px]">
+        {/* Right: Edit Settings (top-right) + 3 Stat Tiles (bottom-right) */}
+        <div className="flex shrink-0 flex-col items-stretch justify-between gap-3 lg:items-end">
+          <Link
+            to="/settings"
+            className="group inline-flex h-8 w-fit items-center gap-1.5 self-start rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)] lg:self-end"
+          >
+            <GearSix
+              size={14}
+              weight="duotone"
+              className="transition-transform duration-200 motion-safe:group-hover:rotate-45"
+              aria-hidden="true"
+            />
+            <span>Edit Settings</span>
+          </Link>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:min-w-[440px]">
           <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-4 py-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)]">
@@ -373,6 +362,7 @@ export default function ProfileIdentityHero({
                 {acceptedRuns}/{totalRuns}
               </span>
             </div>
+          </div>
           </div>
         </div>
       </div>

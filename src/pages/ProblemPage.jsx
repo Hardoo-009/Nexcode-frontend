@@ -2,15 +2,19 @@ import Editor from '@monaco-editor/react';
 import { motion, MotionConfig } from 'motion/react';
 import { toast } from 'sonner';
 import {
-  AlertCircle,
-  Film,
-  Loader2,
+  ArrowCounterClockwise,
+  CircleNotch,
+  ClockCounterClockwise,
+  CodeBlock,
+  FileText,
+  FilmStrip,
+  PaperPlaneRight,
   Play,
-  RotateCcw,
-  Send,
-  Sparkles,
-  Terminal,
-} from 'lucide-react';
+  PlayCircle,
+  Sparkle,
+  TerminalWindow,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router';
@@ -27,6 +31,7 @@ import SubmissionHistory from '../components/SubmissionHistory';
 import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';
 import axiosClient from '../utils/axiosClient';
+import TopicIcon from '../utils/topicIcons';
 import '../components/problem/workspaceTheme.css';
 
 function normalizeLanguage(lang) {
@@ -61,11 +66,11 @@ function normalizeTags(tags) {
 }
 
 const LEFT_TABS = [
-  { id: 'description', label: 'Description' },
-  { id: 'editorial', label: 'Editorial' },
-  { id: 'solutions', label: 'Solutions' },
-  { id: 'submissions', label: 'Submissions' },
-  { id: 'chatAI', label: 'AI Tutor' },
+  { id: 'description', label: 'Description', icon: FileText },
+  { id: 'editorial', label: 'Editorial', icon: PlayCircle },
+  { id: 'solutions', label: 'Solutions', icon: CodeBlock },
+  { id: 'submissions', label: 'Submissions', icon: ClockCounterClockwise },
+  { id: 'chatAI', label: 'AI Tutor', icon: Sparkle },
 ];
 
 const RIGHT_TABS = [
@@ -392,7 +397,7 @@ const ProblemPage = () => {
                   color: 'var(--lp-danger)',
                 }}
               >
-                <AlertCircle className="h-5 w-5" aria-hidden="true" />
+                <WarningCircle size={20} weight="duotone" aria-hidden="true" />
               </div>
               <h1 className="mt-4 font-display text-[20px] font-semibold text-[var(--lp-text)]">
                 Unable to load problem.
@@ -406,7 +411,7 @@ const ProblemPage = () => {
                   onClick={handleRetryFetch}
                   className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3.5 font-sans text-sm font-medium text-[var(--lp-text)] transition-colors duration-150 hover:border-[var(--lp-border-hover)]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
                   <span>Try again</span>
                 </button>
                 <Link
@@ -486,6 +491,7 @@ const ProblemPage = () => {
             >
               {LEFT_TABS.map((tab) => {
                 const isActive = activeLeftTab === tab.id;
+                const TabIcon = tab.icon;
                 return (
                   <button
                     key={tab.id}
@@ -499,16 +505,18 @@ const ProblemPage = () => {
                         : 'text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]'
                     }`}
                   >
-                    {tab.id === 'chatAI' && (
-                      <Sparkles
-                        className={`h-3.5 w-3.5 ${
-                          isActive
-                            ? 'text-[var(--lp-warning)]'
+                    <TabIcon
+                      size={15}
+                      weight="duotone"
+                      className={
+                        tab.id === 'chatAI' && isActive
+                          ? 'text-[var(--lp-warning)]'
+                          : isActive
+                            ? 'text-[var(--lp-accent)]'
                             : 'text-[var(--lp-text-muted)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
+                      }
+                      aria-hidden="true"
+                    />
                     <span>{tab.label}</span>
                     {isActive && (
                       <motion.span
@@ -547,9 +555,10 @@ const ProblemPage = () => {
                           {normalizeTags(problem.tags).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-[6px] bg-[var(--lp-surface-tag)] px-2.5 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                              className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--lp-surface-tag)] px-2.5 py-0.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
                             >
-                              {tag}
+                              <TopicIcon tag={tag} size={12} />
+                              <span>{tag}</span>
                             </span>
                           ))}
                         </div>
@@ -631,7 +640,7 @@ const ProblemPage = () => {
                       ) : (
                         <div className="rounded-[10px] border border-[var(--lp-border-well)] bg-[var(--lp-surface-well)] p-8 text-center">
                           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-muted)]">
-                            <Film className="h-5 w-5" aria-hidden="true" />
+                            <FilmStrip size={20} weight="duotone" aria-hidden="true" />
                           </div>
                           <h3 className="mt-4 font-display text-[17px] font-semibold text-[var(--lp-text)]">
                             No video editorial yet.
@@ -814,9 +823,14 @@ const ProblemPage = () => {
                       onClick={handleResetStarterCode}
                       title="Reset to starter code"
                       aria-label="Reset to starter code"
-                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
+                      className="group flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowCounterClockwise
+                        size={14}
+                        weight="duotone"
+                        className="transition-transform duration-200 motion-safe:group-hover:-rotate-45"
+                        aria-hidden="true"
+                      />
                     </button>
                   </div>
                 </div>
@@ -845,10 +859,11 @@ const ProblemPage = () => {
                         : 'nexcode-warm-stone'
                     }
                     options={{
-                      fontFamily: "'JetBrains Mono', monospace",
+                      fontFamily:
+                        "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
                       fontSize: editorPrefs.fontSize,
                       lineHeight: 22,
-                      fontLigatures: false,
+                      fontLigatures: true,
                       minimap: { enabled: editorPrefs.minimap },
                       padding: { top: 14, bottom: 14 },
                       scrollBeyondLastLine: false,
@@ -904,7 +919,7 @@ const ProblemPage = () => {
                 }
                 className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[7px] px-2 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-hover)] hover:text-[var(--lp-text)] sm:px-2.5"
               >
-                <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                <TerminalWindow size={15} weight="duotone" aria-hidden="true" />
                 <span>Console</span>
               </button>
 
@@ -918,15 +933,17 @@ const ProblemPage = () => {
                 >
                   {running ? (
                     <>
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
+                      <CircleNotch
+                        size={14}
+                        weight="bold"
+                        className="animate-spin"
                         aria-hidden="true"
                       />
                       <span>Running...</span>
                     </>
                   ) : (
                     <>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Play size={14} weight="duotone" aria-hidden="true" />
                       <span>Run</span>
                     </>
                   )}
@@ -941,15 +958,21 @@ const ProblemPage = () => {
                 >
                   {submitting ? (
                     <>
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
+                      <CircleNotch
+                        size={14}
+                        weight="bold"
+                        className="animate-spin"
                         aria-hidden="true"
                       />
                       <span>Submitting...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      <PaperPlaneRight
+                        size={14}
+                        weight="duotone"
+                        aria-hidden="true"
+                      />
                       <span>Submit</span>
                     </>
                   )}

@@ -2,21 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import {
+  ArrowCounterClockwise,
   ArrowDown,
   ArrowRight,
-  ArrowUp,
+  ArrowsClockwise,
   Bug,
   Check,
   Copy,
-  Lightbulb,
-  RefreshCw,
-  RotateCcw,
-  Sparkles,
-  Square,
+  LightbulbFilament,
+  Lightning,
+  PaperPlaneTilt,
+  Sparkle,
+  Stop,
   ThumbsDown,
   ThumbsUp,
-  Zap,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import axiosClient from '../utils/axiosClient';
 import ChatMessage from './ai/ChatMessage';
 import TypingIndicator from './ai/TypingIndicator';
@@ -27,7 +27,7 @@ const suggestions = [
     subtitle: 'Get a targeted clue for your next step without spoilers.',
     prompt:
       'Give me a small hint for solving this problem. Do not reveal the complete solution.',
-    icon: Lightbulb,
+    icon: LightbulbFilament,
   },
   {
     label: 'Analyze my code',
@@ -40,7 +40,7 @@ const suggestions = [
     label: 'Optimal approach',
     subtitle: 'Walk through the ideal algorithm and time/space complexity.',
     prompt: 'Explain the optimal approach for solving this problem.',
-    icon: Zap,
+    icon: Lightning,
   },
 ];
 
@@ -433,8 +433,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
       {/* Live Workspace Context Strip */}
       <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Sparkles
-            className="h-3.5 w-3.5 shrink-0 text-[var(--lp-warning)]"
+          <Sparkle
+            size={15}
+            weight="duotone"
+            className="shrink-0 text-[var(--lp-warning)]"
             aria-hidden="true"
           />
           <span className="font-sans text-[13px] font-semibold text-[var(--lp-text)]">
@@ -475,7 +477,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
               }}
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--lp-border)] hover:bg-[var(--lp-surface-well)] hover:text-[var(--lp-text)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -516,7 +518,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         className="group flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-3.5 py-3 text-left transition-[border-color,background-color,transform] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--lp-border-hover)] hover:bg-[var(--lp-surface-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <div
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border transition-transform duration-150 ease-out motion-safe:group-hover:-translate-y-0.5"
                           style={{
                             backgroundColor:
                               'color-mix(in srgb, var(--lp-warning) 10%, var(--lp-surface))',
@@ -525,7 +527,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                             color: 'var(--lp-warning)',
                           }}
                         >
-                          <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+                          <Icon size={16} weight="duotone" aria-hidden="true" />
                         </div>
 
                         <div className="min-w-0 flex-1">
@@ -538,8 +540,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         </div>
 
                         <ArrowRight
+                          size={15}
+                          weight="duotone"
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0 text-[var(--lp-text-muted)] transition-transform duration-150 ease-out group-hover:text-[var(--lp-warning)] motion-safe:group-hover:translate-x-0.5"
+                          className="shrink-0 text-[var(--lp-text-muted)] transition-transform duration-150 ease-out group-hover:text-[var(--lp-warning)] motion-safe:group-hover:translate-x-1"
                         />
                       </button>
                     );
@@ -600,12 +604,13 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                       >
                         {copiedMessage === index ? (
                           <Check
-                            size={12}
+                            size={13}
+                            weight="bold"
                             className="text-[var(--lp-success)]"
                             aria-hidden="true"
                           />
                         ) : (
-                          <Copy size={12} aria-hidden="true" />
+                          <Copy size={13} weight="duotone" aria-hidden="true" />
                         )}
                         <span>
                           {copiedMessage === index ? 'Copied' : 'Copy'}
@@ -624,7 +629,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                           disabled={loading}
                           title="Regenerate response"
                         >
-                          <RefreshCw size={12} aria-hidden="true" />
+                          <ArrowsClockwise size={13} weight="duotone" aria-hidden="true" />
                           <span>Retry</span>
                         </button>
                       )}
@@ -640,7 +645,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         }`}
                         title="Helpful"
                       >
-                        <ThumbsUp size={13} aria-hidden="true" />
+                        <ThumbsUp size={14} weight="duotone" aria-hidden="true" />
                       </button>
 
                       <button
@@ -654,7 +659,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         }`}
                         title="Not helpful"
                       >
-                        <ThumbsDown size={13} aria-hidden="true" />
+                        <ThumbsDown size={14} weight="duotone" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -678,7 +683,9 @@ function ChatAi({ problem, code, language, onApplyCode }) {
             className="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-3 py-1 font-sans text-[11px] font-medium text-[var(--lp-text)] shadow-md transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)]"
           >
             <ArrowDown
-              className="h-[13px] w-[13px] text-[var(--lp-warning)]"
+              size={13}
+              weight="bold"
+              className="text-[var(--lp-warning)]"
               aria-hidden="true"
             />
             <span>Jump to bottom</span>
@@ -732,7 +739,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                 title="Stop generating"
                 className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] bg-[var(--lp-accent)] text-[var(--lp-accent-fg)] transition-opacity duration-150 ease-out hover:opacity-90"
               >
-                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <Stop size={14} weight="duotone" aria-hidden="true" />
               </button>
             ) : (
               <button
@@ -741,7 +748,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                 disabled={!!errors.message}
                 className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] bg-[var(--lp-accent)] text-[var(--lp-accent-fg)] transition-opacity duration-150 ease-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <ArrowUp className="h-[15px] w-[15px]" aria-hidden="true" />
+                <PaperPlaneTilt size={15} weight="duotone" aria-hidden="true" />
               </button>
             )}
           </div>

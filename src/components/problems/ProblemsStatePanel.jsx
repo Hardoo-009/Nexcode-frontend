@@ -1,4 +1,9 @@
-import { AlertCircle, Inbox, RotateCcw, SearchX } from 'lucide-react';
+import {
+  ArrowCounterClockwise,
+  MagnifyingGlassMinus,
+  Tray,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import Button from '../landing/Button';
 
 export default function ProblemsStatePanel({
@@ -28,7 +33,7 @@ export default function ProblemsStatePanel({
             color: 'var(--lp-danger)',
           }}
         >
-          <AlertCircle className="h-5 w-5" aria-hidden="true" />
+          <WarningCircle size={20} weight="duotone" aria-hidden="true" />
         </div>
         <h2 className="mt-4 font-display text-[18px] font-semibold text-[var(--lp-text)]">
           Unable to load problems.
@@ -39,7 +44,7 @@ export default function ProblemsStatePanel({
         {onRetry && (
           <div className="mt-5">
             <Button type="button" variant="secondary" size="md" onClick={onRetry}>
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
               <span>Try again</span>
             </Button>
           </div>
@@ -52,7 +57,7 @@ export default function ProblemsStatePanel({
     return (
       <div className="lp-card rounded-[14px] p-8 text-center">
         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-bg)] text-[var(--lp-text-muted)]">
-          <Inbox className="h-5 w-5" aria-hidden="true" />
+          <Tray size={20} weight="duotone" aria-hidden="true" />
         </div>
         <h2 className="mt-4 font-display text-[18px] font-semibold text-[var(--lp-text)]">
           No problems available yet.
@@ -67,7 +72,7 @@ export default function ProblemsStatePanel({
   return (
     <div className="lp-card rounded-[14px] p-8 text-center">
       <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-bg)] text-[var(--lp-text-muted)]">
-        <SearchX className="h-5 w-5" aria-hidden="true" />
+        <MagnifyingGlassMinus size={20} weight="duotone" aria-hidden="true" />
       </div>
       <h2 className="mt-4 font-display text-[18px] font-semibold text-[var(--lp-text)]">
         No problems match these filters.
@@ -78,7 +83,7 @@ export default function ProblemsStatePanel({
       {onReset && (
         <div className="mt-5">
           <Button type="button" variant="primary" size="md" onClick={onReset}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
             <span>Reset filters</span>
           </Button>
         </div>

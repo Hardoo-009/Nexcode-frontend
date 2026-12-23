@@ -1,24 +1,24 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ChevronDown,
-  Code2,
-  GitBranch,
-  Layers,
-  Link2,
-  RotateCcw,
-  Search,
-  Share2,
+  ArrowCounterClockwise,
+  BracketsSquare,
+  CaretDown,
+  Graph,
+  GridFour,
+  LinkSimple,
+  MagnifyingGlass,
   Shuffle,
+  Stack,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 
 const TAG_OPTIONS = [
-  { id: 'all', label: 'All', icon: Layers },
-  { id: 'array', label: 'Array', icon: Code2 },
-  { id: 'linkedlist', label: 'Linked List', icon: Link2 },
-  { id: 'graph', label: 'Graph', icon: Share2 },
-  { id: 'dp', label: 'DP', icon: GitBranch },
+  { id: 'all', label: 'All', icon: Stack },
+  { id: 'array', label: 'Array', icon: BracketsSquare },
+  { id: 'linkedlist', label: 'Linked List', icon: LinkSimple },
+  { id: 'graph', label: 'Graph', icon: Graph },
+  { id: 'dp', label: 'DP', icon: GridFour },
 ];
 
 const STATUS_OPTIONS = [
@@ -77,9 +77,11 @@ export default function ProblemFilters({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Search Input with '/' shortcut */}
         <div className="relative w-full lg:max-w-[340px]">
-          <Search
+          <MagnifyingGlass
+            size={15}
+            weight="duotone"
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3.5 h-[15px] w-[15px] -translate-y-1/2 text-[var(--lp-text-muted)]"
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--lp-text-muted)]"
           />
           <input
             ref={searchRef}
@@ -103,7 +105,7 @@ export default function ProblemFilters({
               aria-label="Clear search"
               className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] transition-colors duration-150 hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X size={14} weight="bold" aria-hidden="true" />
             </button>
           ) : (
             <kbd
@@ -172,9 +174,11 @@ export default function ProblemFilters({
               <option value="hard">Hard</option>
             </select>
             <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center">
-              <ChevronDown
+              <CaretDown
+                size={15}
+                weight="duotone"
                 aria-hidden="true"
-                className="h-4 w-4 text-[var(--lp-text-secondary)]"
+                className="text-[var(--lp-text-secondary)]"
               />
             </span>
           </div>
@@ -191,7 +195,7 @@ export default function ProblemFilters({
             }
             className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--lp-border)] bg-transparent px-3 font-sans text-[13px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 hover:border-[var(--lp-border-hover)] hover:bg-[var(--lp-surface)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            <Shuffle size={15} weight="duotone" aria-hidden="true" />
             <span>Pick random</span>
           </button>
         </div>
@@ -232,6 +236,7 @@ export default function ProblemFilters({
                 )}
                 <Icon
                   size={14}
+                  weight="duotone"
                   aria-hidden="true"
                   className="relative z-10 shrink-0"
                 />
@@ -264,7 +269,7 @@ export default function ProblemFilters({
                 onClick={onReset}
                 className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors duration-150 hover:border-[var(--lp-border-hover)]"
               >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <ArrowCounterClockwise size={13} weight="duotone" aria-hidden="true" />
                 <span>Reset filters</span>
               </motion.button>
             )}

@@ -273,7 +273,12 @@ export default function SettingsEditorTab() {
 
             <div className="ws-scroll overflow-x-auto rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-4">
               <pre
-                style={{ fontSize: `${prefs.fontSize}px`, lineHeight: 1.6 }}
+                style={{
+                  fontFamily:
+                    "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+                  fontSize: `${prefs.fontSize}px`,
+                  lineHeight: 1.6,
+                }}
                 className={`m-0 font-mono text-[var(--lp-text)] ${
                   prefs.wordWrap === 'on'
                     ? 'whitespace-pre-wrap break-words'
