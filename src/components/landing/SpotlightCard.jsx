@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 
 const GLOW_VAR_MAP = {
-  cyan: 'var(--lp-glow-cyan)',
+  sand: 'var(--lp-glow-sand)',
   amber: 'var(--lp-glow-amber)',
-  sky: 'var(--lp-glow-sky)',
+  sage: 'var(--lp-glow-sage)',
   emerald: 'var(--lp-glow-emerald)',
 };
 

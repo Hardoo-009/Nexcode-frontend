@@ -137,7 +137,11 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
           to="/login"
           variant="ghost"
           size="sm"
-          className={fullWidth ? 'h-10 w-full text-sm' : 'h-9 px-3.5 text-[13px]'}
+          className={
+            fullWidth
+              ? 'h-10 w-full text-sm text-[#e5dfd6] hover:text-[#faf7f2] [[data-nexcode-theme=\'light\']_&]:text-[var(--lp-text-secondary)] [[data-nexcode-theme=\'light\']_&]:hover:text-[var(--lp-text)]'
+              : 'h-9 px-3.5 text-[13px]'
+          }
           onClick={() => setMobileOpen(false)}
         >
           Log in
@@ -160,8 +164,7 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
       id="navbar"
       className="sticky top-0 z-40 border-b backdrop-blur-md transition-[border-color,background-color] duration-200"
       style={{
-        backgroundColor:
-          'color-mix(in srgb, var(--lp-bg) 88%, transparent)',
+        backgroundColor: 'var(--lp-nav-bg)',
         borderColor:
           isScrolled || mobileOpen ? 'var(--lp-border)' : 'transparent',
       }}
@@ -232,7 +235,7 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[var(--lp-border)] bg-[var(--lp-surface)] md:hidden"
+            className="overflow-hidden border-t border-b border-[var(--lp-border)] bg-[var(--lp-surface)] shadow-2xl md:hidden"
           >
             <Container className="flex flex-col gap-1 py-4">
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
@@ -241,7 +244,7 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-[8px] px-3 py-2.5 text-sm font-medium text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
+                    className="rounded-[8px] px-3 py-2.5 text-sm font-medium text-[#e5dfd6] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[#faf7f2] [[data-nexcode-theme='light']_&]:text-[var(--lp-text-secondary)] [[data-nexcode-theme='light']_&]:hover:text-[var(--lp-text)]"
                   >
                     {item.label}
                   </a>
@@ -263,7 +266,7 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
             scaleX,
             transformOrigin: '0% 50%',
             background:
-              'linear-gradient(90deg, var(--lp-accent) 0%, var(--lp-accent-sky) 100%)',
+              'linear-gradient(90deg, var(--lp-accent) 0%, var(--lp-accent-secondary) 100%)',
           }}
           className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px]"
         />

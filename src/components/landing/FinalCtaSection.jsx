@@ -10,10 +10,10 @@ export default function FinalCtaSection({ isAuthenticated }) {
     >
       <Container>
         <div className="lp-card relative overflow-hidden rounded-[18px] px-6 py-14 text-center sm:px-12 sm:py-16">
-          {/* Soft cyan-sky horizon radial glow inside top edge */}
+          {/* Soft warm champagne horizon radial glow inside top edge */}
           <div
             aria-hidden="true"
-            className="lp-hero-aura pointer-events-none absolute inset-0"
+            className="lp-cta-aura pointer-events-none absolute inset-0"
           />
           {/* Subtle edge-masked dot grid */}
           <div
@@ -25,8 +25,7 @@ export default function FinalCtaSection({ isAuthenticated }) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px"
             style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.45) 35%, rgba(255,255,255,0.6) 50%, rgba(56,189,248,0.45) 65%, transparent 100%)',
+              background: 'var(--lp-specular-line)',
             }}
           />
 

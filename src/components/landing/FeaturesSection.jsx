@@ -181,7 +181,7 @@ function SandboxTile() {
   const progressPct = Math.round((passedCount / SANDBOX_CASES.length) * 100);
 
   return (
-    <SpotlightCard cornerGlow="cyan" className="p-6 sm:p-7 lg:col-span-7">
+    <SpotlightCard cornerGlow="sand" className="p-6 sm:p-7 lg:col-span-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent)]">
@@ -190,7 +190,7 @@ function SandboxTile() {
           <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--lp-text)]">
             Judge0 CE Sandbox
           </h3>
-          <p className="mt-1 text-[13.5px] text-[var(--lp-text-muted)]">
+          <p className="mt-1 text-[13.5px] text-[var(--lp-text-secondary)]">
             Click any case to inspect I/O or re-run the isolated suite
           </p>
         </div>
@@ -335,7 +335,7 @@ function AiTutorTile() {
           <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--lp-text)]">
             Context-Aware Socratic Hints
           </h3>
-          <p className="mt-1 text-[13.5px] text-[var(--lp-text-muted)]">
+          <p className="mt-1 text-[13.5px] text-[var(--lp-text-secondary)]">
             Step through progressive hints without spoilers
           </p>
         </div>
@@ -466,16 +466,16 @@ function VideoEditorialsTile() {
   const nums = frame.nums;
 
   return (
-    <SpotlightCard cornerGlow="sky" className="p-6 sm:p-7 lg:col-span-5">
+    <SpotlightCard cornerGlow="sage" className="p-6 sm:p-7 lg:col-span-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent-sky)]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent)]">
             03 · Video Editorials
           </p>
           <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--lp-text)]">
             Cloudinary Video Walkthroughs
           </h3>
-          <p className="mt-1 text-[13.5px] text-[var(--lp-text-muted)]">
+          <p className="mt-1 text-[13.5px] text-[var(--lp-text-secondary)]">
             Chaptered HD explanations right inside the workspace
           </p>
         </div>
@@ -604,7 +604,7 @@ function SubmissionsTile() {
           <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--lp-text)]">
             Submission History &amp; Multi-Language Runs
           </h3>
-          <p className="mt-1 text-[13.5px] text-[var(--lp-text-muted)]">
+          <p className="mt-1 text-[13.5px] text-[var(--lp-text-secondary)]">
             Every attempt saved with verdict, runtime bars, memory, and code snapshot
           </p>
         </div>

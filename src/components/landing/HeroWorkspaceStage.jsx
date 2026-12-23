@@ -63,14 +63,14 @@ function highlightLineTokens(lineText) {
         }
         if (/^\d+$/.test(part)) {
           return (
-            <span key={idx} className="text-[var(--lp-success)]">
+            <span key={idx} className="text-[var(--lp-warning)]">
               {part}
             </span>
           );
         }
         if (part === 'twoSum') {
           return (
-            <span key={idx} className="text-[var(--lp-accent-sky)]">
+            <span key={idx} className="text-[var(--lp-success)]">
               {part}
             </span>
           );
@@ -82,7 +82,7 @@ function highlightLineTokens(lineText) {
         );
       })}
       {commentPart && (
-        <span className="text-[var(--lp-warning)] opacity-90">{commentPart}</span>
+        <span className="text-[var(--lp-text-muted)]">{commentPart}</span>
       )}
     </>
   );
@@ -360,8 +360,7 @@ export default function HeroWorkspaceStage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px"
           style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(34,211,238,0.45) 35%, rgba(255,255,255,0.55) 50%, rgba(56,189,248,0.45) 65%, transparent 100%)',
+            background: 'var(--lp-specular-line)',
           }}
         />
 
@@ -503,7 +502,7 @@ export default function HeroWorkspaceStage() {
                 })}
               </div>
 
-              <div className="p-4 sm:p-5">
+              <div className="p-3.5 sm:p-5">
                 <AnimatePresence mode="wait">
                   {leftTab === 'prompt' ? (
                     <motion.div
@@ -512,7 +511,7 @@ export default function HeroWorkspaceStage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.16 }}
-                      className="space-y-4 text-left"
+                      className="space-y-3 sm:space-y-4 text-left"
                     >
                       <p className="text-[13.5px] leading-[1.6] text-[var(--lp-text-secondary)]">
                         {DEMO_PROBLEM.prompt}
@@ -606,7 +605,7 @@ export default function HeroWorkspaceStage() {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center justify-between border-t border-[var(--lp-border)] px-4 py-3 font-mono text-[11px] text-[var(--lp-text-muted)] sm:px-5">
+            <div className="flex shrink-0 items-center justify-between border-t border-[var(--lp-border)] px-3.5 py-2.5 font-mono text-[11px] text-[var(--lp-text-muted)] sm:px-5 sm:py-3">
               <span>Context-aware Groq AI Tutor</span>
               <button
                 type="button"
@@ -665,12 +664,12 @@ export default function HeroWorkspaceStage() {
               </div>
 
               {/* Synchronized Editable Code Surface */}
-              <div className="relative overflow-x-auto py-3.5">
-                <div className="flex min-h-[210px] min-w-[460px] font-mono text-[12px] leading-[1.7] sm:text-[13px]">
+              <div className="lp-thin-scrollbar relative overflow-x-auto py-2.5 sm:py-3.5">
+                <div className="flex min-h-[196px] min-w-[440px] font-mono text-[12px] leading-relaxed sm:min-h-[210px] sm:text-[13px] sm:leading-[1.7]">
                   {/* Line Numbers Gutter */}
                   <div
                     aria-hidden="true"
-                    className="flex shrink-0 select-none flex-col pr-3 pl-4 text-right tabular-nums"
+                    className="flex shrink-0 select-none flex-col pr-2.5 pl-3 text-right tabular-nums sm:pr-3 sm:pl-4"
                   >
                     {codeLines.map((_, idx) => {
                       const lineNum = idx + 1;
@@ -693,10 +692,10 @@ export default function HeroWorkspaceStage() {
                   </div>
 
                   {/* Overlay Container */}
-                  <div className="relative flex-1 pr-4">
+                  <div className="relative flex-1 pr-3 sm:pr-4">
                     <pre
                       aria-hidden="true"
-                      className="lp-code-block pointer-events-none m-0 whitespace-pre font-mono text-[12px] leading-[1.7] sm:text-[13px]"
+                      className="lp-code-block pointer-events-none m-0 whitespace-pre font-mono text-[12px] leading-relaxed sm:text-[13px] sm:leading-[1.7]"
                     >
                       <code>
                         {codeLines.map((lineText, idx) => {
@@ -742,7 +741,7 @@ export default function HeroWorkspaceStage() {
                       autoCapitalize="off"
                       autoComplete="off"
                       autoCorrect="off"
-                      className="lp-code-block absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent pr-4 font-mono text-[12px] leading-[1.7] text-transparent caret-[var(--lp-accent)] focus:outline-none sm:text-[13px]"
+                      className="lp-code-block absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent pr-3 font-mono text-[12px] leading-relaxed text-transparent caret-[var(--lp-accent)] focus:outline-none sm:pr-4 sm:text-[13px] sm:leading-[1.7]"
                     />
                   </div>
                 </div>

@@ -31,11 +31,15 @@ export default function HeroSection({ isAuthenticated }) {
             initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="font-display text-[36px] font-bold leading-[1.06] tracking-[-0.035em] text-[var(--lp-text)] sm:text-[52px] lg:text-[62px]"
+            className="font-display text-[36px] font-bold leading-[1.06] tracking-[-0.035em] sm:text-[52px] lg:text-[62px]"
           >
-            Real code execution.
+            <span className="text-[#faf7f2] [[data-nexcode-theme='light']_&]:text-[#0f172a]">
+              Real code execution.
+            </span>
             <br />
-            An AI tutor that teaches.
+            <span className="text-[var(--lp-accent)] [[data-nexcode-theme='light']_&]:text-[#334155]">
+              An AI tutor that teaches.
+            </span>
           </motion.h1>
 
           <motion.p
@@ -74,16 +78,32 @@ export default function HeroSection({ isAuthenticated }) {
             </Button>
           </motion.div>
 
-          <motion.p
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.4, delay: 0.24, ease: EASE }}
-            className="mt-5 font-mono text-[12px] tracking-[0.01em] text-[var(--lp-text-muted)]"
+            className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-mono text-[12px] tracking-[0.01em] text-[var(--lp-text-secondary)]"
           >
-            Judge0 CE &nbsp;&middot;&nbsp; C++, Java, JavaScript
-            &nbsp;&middot;&nbsp; Groq AI Tutor &nbsp;&middot;&nbsp; Video
-            Editorials
-          </motion.p>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--lp-success)]"
+              />
+              <span>Judge0 CE</span>
+            </span>
+            <span aria-hidden="true" className="text-[var(--lp-text-muted)]">
+              &middot;
+            </span>
+            <span className="whitespace-nowrap">C++, Java, JavaScript</span>
+            <span aria-hidden="true" className="text-[var(--lp-text-muted)]">
+              &middot;
+            </span>
+            <span className="whitespace-nowrap">Groq AI Tutor</span>
+            <span aria-hidden="true" className="text-[var(--lp-text-muted)]">
+              &middot;
+            </span>
+            <span className="whitespace-nowrap">Video Editorials</span>
+          </motion.div>
         </div>
 
         <motion.div

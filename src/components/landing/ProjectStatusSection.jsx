@@ -81,7 +81,7 @@ export default function ProjectStatusSection() {
             <span>Core DSA tracks &amp; execution stack</span>
           </div>
           <div className="flex items-center gap-2 font-mono text-xs text-[var(--lp-text-muted)]">
-            <Cpu className="h-4 w-4 text-[var(--lp-accent-sky)]" aria-hidden="true" />
+            <Cpu className="h-4 w-4 text-[var(--lp-accent)]" aria-hidden="true" />
             <span>Built for speed, clarity, and real test coverage</span>
           </div>
         </div>
