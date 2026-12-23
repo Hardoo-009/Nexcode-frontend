@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { ArrowCounterClockwise, WarningCircle } from '@phosphor-icons/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser, updateUserAvatar } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
@@ -177,7 +177,7 @@ export default function ProfilePage() {
                     color: 'var(--lp-danger)',
                   }}
                 >
-                  <AlertCircle className="h-5 w-5" aria-hidden="true" />
+                  <WarningCircle size={20} weight="duotone" aria-hidden="true" />
                 </div>
                 <h1 className="mt-4 font-display text-[18px] font-semibold text-[var(--lp-text)]">
                   Unable to load profile
@@ -190,7 +190,7 @@ export default function ProfilePage() {
                   onClick={loadProfile}
                   className="mt-5 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-4 font-sans text-xs font-medium text-[var(--lp-text)] hover:border-[var(--lp-border-hover)]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
                   <span>Try again</span>
                 </button>
               </div>

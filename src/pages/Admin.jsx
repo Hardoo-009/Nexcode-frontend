@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Pencil, Plus, Trash2, Video } from 'lucide-react';
+import {
+  ArrowUpRight,
+  PencilSimple,
+  PlusCircle,
+  Trash,
+  VideoCamera,
+} from '@phosphor-icons/react';
 import AdminShell from '../components/admin/AdminShell';
 import axiosClient from '../utils/axiosClient';
 
@@ -11,7 +17,7 @@ const ADMIN_OPTIONS = [
     title: 'Create Problem',
     description:
       'Author a new coding problem with description, test cases, and starter code.',
-    icon: Plus,
+    icon: PlusCircle,
     colorVar: 'var(--lp-success)',
     route: '/admin/create',
   },
@@ -20,7 +26,7 @@ const ADMIN_OPTIONS = [
     title: 'Update Problem',
     description:
       'Edit existing problem statements, tags, difficulty, and reference solutions.',
-    icon: Pencil,
+    icon: PencilSimple,
     colorVar: 'var(--lp-warning)',
     route: '/admin/update',
   },
@@ -29,7 +35,7 @@ const ADMIN_OPTIONS = [
     title: 'Delete Problem',
     description:
       'Search and safely remove outdated or duplicate problems from the bank.',
-    icon: Trash2,
+    icon: Trash,
     colorVar: 'var(--lp-danger)',
     route: '/admin/delete',
   },
@@ -38,7 +44,7 @@ const ADMIN_OPTIONS = [
     title: 'Video Editorials',
     description:
       'Upload Cloudinary walkthroughs or remove existing video editorials.',
-    icon: Video,
+    icon: VideoCamera,
     colorVar: 'var(--lp-accent)',
     route: '/admin/video',
   },
@@ -127,11 +133,13 @@ export default function Admin() {
                         color: option.colorVar,
                       }}
                     >
-                      <IconComponent className="h-[18px] w-[18px]" aria-hidden="true" />
+                      <IconComponent size={20} weight="duotone" aria-hidden="true" />
                     </div>
 
                     <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[var(--lp-text-muted)] transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--lp-text)]"
+                      size={16}
+                      weight="duotone"
+                      className="shrink-0 text-[var(--lp-text-muted)] transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--lp-text)]"
                       aria-hidden="true"
                     />
                   </div>

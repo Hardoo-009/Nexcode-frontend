@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
-  ChevronDown,
-  LogOut,
+  CaretDown,
+  GearSix,
   Moon,
-  Settings,
-  Shield,
+  ShieldCheck,
+  SignOut,
   Sun,
   User,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
 import Container from '../landing/Container';
@@ -26,6 +26,8 @@ function getInitials(user) {
 
 function AppThemePill({ theme, toggleTheme }) {
   const isLight = theme === 'light';
+  const prefersReduced = useReducedMotion();
+
   return (
     <button
       type="button"
@@ -43,16 +45,26 @@ function AppThemePill({ theme, toggleTheme }) {
             className="absolute inset-0 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] shadow-xs"
           />
         )}
-        <Sun
-          size={14}
-          strokeWidth={1.75}
-          aria-hidden="true"
-          className={`relative z-10 transition-colors duration-150 ${
-            isLight
-              ? 'text-[var(--lp-text,var(--color-text))]'
-              : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
-          }`}
-        />
+        <motion.span
+          animate={
+            prefersReduced
+              ? undefined
+              : { rotate: isLight ? 0 : -18, scale: isLight ? 1.05 : 0.92 }
+          }
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="relative z-10 flex items-center justify-center"
+        >
+          <Sun
+            size={14}
+            weight="duotone"
+            aria-hidden="true"
+            className={`transition-colors duration-150 ${
+              isLight
+                ? 'text-[var(--lp-text,var(--color-text))]'
+                : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
+            }`}
+          />
+        </motion.span>
       </span>
       <span className="relative z-10 flex h-6.5 w-6.5 items-center justify-center">
         {!isLight && (
@@ -62,16 +74,26 @@ function AppThemePill({ theme, toggleTheme }) {
             className="absolute inset-0 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] shadow-xs"
           />
         )}
-        <Moon
-          size={14}
-          strokeWidth={1.75}
-          aria-hidden="true"
-          className={`relative z-10 transition-colors duration-150 ${
-            !isLight
-              ? 'text-[var(--lp-text,var(--color-text))]'
-              : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
-          }`}
-        />
+        <motion.span
+          animate={
+            prefersReduced
+              ? undefined
+              : { rotate: !isLight ? 0 : 18, scale: !isLight ? 1.05 : 0.92 }
+          }
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="relative z-10 flex items-center justify-center"
+        >
+          <Moon
+            size={14}
+            weight="duotone"
+            aria-hidden="true"
+            className={`transition-colors duration-150 ${
+              !isLight
+                ? 'text-[var(--lp-text,var(--color-text))]'
+                : 'text-[var(--lp-text-muted,var(--color-text-muted))]'
+            }`}
+          />
+        </motion.span>
       </span>
     </button>
   );
@@ -87,7 +109,9 @@ export default function AppNavbar({
   breadcrumb,
 }) {
   const { theme, toggleTheme } = useTheme();
+  const prefersReduced = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState(null);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const menuContainerRef = useRef(null);
 
@@ -150,7 +174,7 @@ export default function AppNavbar({
               aria-label="Back to all problems"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-2 py-1.5 font-sans text-[13px] font-medium text-[var(--lp-text-muted,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] hover:text-[var(--lp-text,var(--color-text))] sm:px-2.5"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowLeft size={14} weight="duotone" aria-hidden="true" />
               <span className="hidden sm:inline">{backLabel}</span>
             </Link>
             {breadcrumb && (
@@ -204,9 +228,11 @@ export default function AppNavbar({
             <span className="hidden max-w-[110px] truncate text-[13.5px] sm:inline">
               {user?.firstName || 'Account'}
             </span>
-            <ChevronDown
+            <CaretDown
+              size={13}
+              weight="duotone"
               aria-hidden="true"
-              className={`h-3.5 w-3.5 text-[var(--lp-text-muted,var(--color-text-muted))] transition-transform duration-150 ease-out ${
+              className={`text-[var(--lp-text-muted,var(--color-text-muted))] transition-transform duration-150 ease-out ${
                 menuOpen ? 'rotate-180' : 'rotate-0'
               }`}
             />
@@ -237,12 +263,23 @@ export default function AppNavbar({
                   to="/profile"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  onMouseEnter={() => setHoveredItem('profile')}
+                  onMouseLeave={() => setHoveredItem(null)}
+                  className="group flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
                 >
-                  <User
-                    className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                    <motion.span
+                      animate={
+                        !prefersReduced && hoveredItem === 'profile'
+                          ? { y: -1, scale: 1.06 }
+                          : { y: 0, scale: 1 }
+                      }
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="flex items-center justify-center"
+                    >
+                      <User size={15} weight="duotone" aria-hidden="true" />
+                    </motion.span>
+                  </span>
                   <span>Profile</span>
                 </Link>
 
@@ -250,12 +287,23 @@ export default function AppNavbar({
                   to="/settings"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  onMouseEnter={() => setHoveredItem('settings')}
+                  onMouseLeave={() => setHoveredItem(null)}
+                  className="group mt-0.5 flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
                 >
-                  <Settings
-                    className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                    <motion.span
+                      animate={
+                        !prefersReduced && hoveredItem === 'settings'
+                          ? { rotate: 45 }
+                          : { rotate: 0 }
+                      }
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      className="flex items-center justify-center"
+                    >
+                      <GearSix size={15} weight="duotone" aria-hidden="true" />
+                    </motion.span>
+                  </span>
                   <span>Settings</span>
                 </Link>
               </div>
@@ -267,12 +315,27 @@ export default function AppNavbar({
                     to="/admin"
                     role="menuitem"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                    onMouseEnter={() => setHoveredItem('admin')}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    className="group flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
                   >
-                    <Shield
-                      className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
-                      aria-hidden="true"
-                    />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                      <motion.span
+                        animate={
+                          !prefersReduced && hoveredItem === 'admin'
+                            ? { y: -1, scale: 1.08 }
+                            : { y: 0, scale: 1 }
+                        }
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="flex items-center justify-center"
+                      >
+                        <ShieldCheck
+                          size={15}
+                          weight="duotone"
+                          aria-hidden="true"
+                        />
+                      </motion.span>
+                    </span>
                     <span>Admin Panel</span>
                   </Link>
                 </div>
@@ -283,14 +346,28 @@ export default function AppNavbar({
                 <button
                   type="button"
                   role="menuitem"
+                  onMouseEnter={() => setHoveredItem('logout')}
+                  onMouseLeave={() => setHoveredItem(null)}
                   onClick={() => {
                     setMenuOpen(false);
                     toast.success('Logged out successfully');
                     onLogout();
                   }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_10%,transparent)] hover:text-[var(--lp-danger,var(--color-danger))]"
+                  className="group flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left text-[13.5px] font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_10%,transparent)] hover:text-[var(--lp-danger,var(--color-danger))]"
                 >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_35%,transparent)] group-hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_14%,transparent)] group-hover:text-[var(--lp-danger,var(--color-danger))]">
+                    <motion.span
+                      animate={
+                        !prefersReduced && hoveredItem === 'logout'
+                          ? { x: 2.5 }
+                          : { x: 0 }
+                      }
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="flex items-center justify-center"
+                    >
+                      <SignOut size={15} weight="duotone" aria-hidden="true" />
+                    </motion.span>
+                  </span>
                   <span>Log out</span>
                 </button>
               </div>

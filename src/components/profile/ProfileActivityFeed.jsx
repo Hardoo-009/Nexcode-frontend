@@ -6,12 +6,12 @@ import { toast } from 'sonner';
 import {
   ArrowRight,
   Check,
-  Code2,
+  Code,
   Copy,
-  Inbox,
-  Search,
+  MagnifyingGlass,
+  Tray,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 import { normalizeTags } from '../../utils/problemTags';
 import DifficultyBadge from '../problems/DifficultyBadge';
@@ -214,7 +214,7 @@ export default function ProfileActivityFeed({
             className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2.5 py-1 font-sans text-xs text-[var(--lp-text)] hover:border-[var(--lp-border-hover)]"
           >
             <span>Filtered: {selectedDate}</span>
-            <X className="h-3 w-3 text-[var(--lp-text-muted)]" />
+            <X size={13} weight="bold" className="text-[var(--lp-text-muted)]" />
           </button>
         )}
       </div>
@@ -225,7 +225,7 @@ export default function ProfileActivityFeed({
           filteredSubmissions.length === 0 ? (
             <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-8 text-center">
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-muted)]">
-                <Inbox className="h-5 w-5" aria-hidden="true" />
+                <Tray size={20} weight="duotone" aria-hidden="true" />
               </div>
               <h3 className="mt-3.5 font-display text-[17px] font-semibold text-[var(--lp-text)]">
                 {selectedDate
@@ -252,7 +252,7 @@ export default function ProfileActivityFeed({
                     className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--lp-cta-bg)] px-4 font-sans text-xs font-semibold text-[var(--lp-cta-fg)] hover:opacity-90"
                   >
                     <span>Solve your first problem</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight size={14} weight="bold" aria-hidden="true" />
                   </Link>
                 )}
               </div>
@@ -326,8 +326,10 @@ export default function ProfileActivityFeed({
                       }}
                       className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3 font-sans text-xs font-medium whitespace-nowrap text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
                     >
-                      <Code2
-                        className="h-3.5 w-3.5 text-[var(--lp-accent)]"
+                      <Code
+                        size={15}
+                        weight="duotone"
+                        className="text-[var(--lp-accent)]"
                         aria-hidden="true"
                       />
                       <span>View Code</span>
@@ -340,8 +342,10 @@ export default function ProfileActivityFeed({
         ) : (
           <div className="space-y-4">
             <div className="relative max-w-sm">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--lp-text-muted)]"
+              <MagnifyingGlass
+                size={15}
+                weight="duotone"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--lp-text-muted)]"
                 aria-hidden="true"
               />
               <input
@@ -359,7 +363,7 @@ export default function ProfileActivityFeed({
                   aria-label="Clear search"
                   className="absolute top-1/2 right-2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[4px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
                 >
-                  <X className="h-3 w-3" aria-hidden="true" />
+                  <X size={13} weight="bold" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -406,7 +410,7 @@ export default function ProfileActivityFeed({
                         className="inline-flex h-8 w-fit shrink-0 items-center gap-1 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3 font-sans text-xs font-medium whitespace-nowrap text-[var(--lp-text)] hover:border-[var(--lp-border-hover)]"
                       >
                         <span>Open</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowRight size={14} weight="bold" aria-hidden="true" />
                       </Link>
                     </div>
                   );
@@ -453,7 +457,9 @@ export default function ProfileActivityFeed({
                     {copiedCode ? (
                       <>
                         <Check
-                          className="h-3.5 w-3.5 text-[var(--lp-success)]"
+                          size={14}
+                          weight="bold"
+                          className="text-[var(--lp-success)]"
                           aria-hidden="true"
                         />
                         <span className="text-[var(--lp-success)]">Copied</span>
@@ -461,7 +467,9 @@ export default function ProfileActivityFeed({
                     ) : (
                       <>
                         <Copy
-                          className="h-3.5 w-3.5 text-[var(--lp-text-muted)]"
+                          size={14}
+                          weight="duotone"
+                          className="text-[var(--lp-text-muted)]"
                           aria-hidden="true"
                         />
                         <span>Copy</span>
@@ -475,7 +483,7 @@ export default function ProfileActivityFeed({
                     aria-label="Close submission modal"
                     className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
+                    <X size={16} weight="bold" aria-hidden="true" />
                   </button>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Code2, Shield, User } from 'lucide-react';
+import { ShieldCheck, SlidersHorizontal, User } from '@phosphor-icons/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
@@ -13,8 +13,8 @@ import '../components/settings/settingsTheme.css';
 
 const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
-  { id: 'editor', label: 'Editor & Appearance', icon: Code2 },
-  { id: 'security', label: 'Security', icon: Shield },
+  { id: 'editor', label: 'Editor & Appearance', icon: SlidersHorizontal },
+  { id: 'security', label: 'Security', icon: ShieldCheck },
 ];
 
 export default function SettingsPage() {
@@ -86,7 +86,9 @@ export default function SettingsPage() {
                       }`}
                     >
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${
+                        size={16}
+                        weight="duotone"
+                        className={`shrink-0 transition-transform duration-150 ${
                           active
                             ? 'text-[var(--lp-accent)]'
                             : 'text-[var(--lp-text-muted)]'

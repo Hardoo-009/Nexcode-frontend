@@ -5,13 +5,13 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import {
-  AlertTriangle,
+  CircleNotch,
   Eye,
-  EyeOff,
-  Loader2,
-  ShieldAlert,
+  EyeSlash,
+  ShieldWarning,
+  WarningCircle,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { clearAuthState } from '../../authSlice';
 import axiosClient from '../../utils/axiosClient';
 
@@ -166,9 +166,9 @@ export default function SettingsSecurityTab() {
                 className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
               >
                 {showCurrent ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  <EyeSlash size={16} weight="duotone" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  <Eye size={16} weight="duotone" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -207,9 +207,9 @@ export default function SettingsSecurityTab() {
                 className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
               >
                 {showNew ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  <EyeSlash size={16} weight="duotone" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  <Eye size={16} weight="duotone" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -270,9 +270,9 @@ export default function SettingsSecurityTab() {
                 className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
               >
                 {showConfirm ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  <EyeSlash size={16} weight="duotone" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  <Eye size={16} weight="duotone" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -290,7 +290,7 @@ export default function SettingsSecurityTab() {
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--lp-cta-bg)] px-4 font-sans text-xs font-semibold text-[var(--lp-cta-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <CircleNotch size={15} weight="bold" className="animate-spin" aria-hidden="true" />
               )}
               <span>{isSubmitting ? 'Updating...' : 'Update Password'}</span>
             </button>
@@ -316,7 +316,7 @@ export default function SettingsSecurityTab() {
               color: 'var(--lp-danger)',
             }}
           >
-            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            <ShieldWarning size={18} weight="duotone" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[17px] font-semibold text-[var(--lp-text)]">
@@ -375,7 +375,7 @@ export default function SettingsSecurityTab() {
                       color: 'var(--lp-danger)',
                     }}
                   >
-                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                    <WarningCircle size={18} weight="duotone" aria-hidden="true" />
                   </div>
                   <div>
                     <h3
@@ -401,7 +401,7 @@ export default function SettingsSecurityTab() {
                   aria-label="Close modal"
                   className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <X size={16} weight="bold" aria-hidden="true" />
                 </button>
               </div>
 
@@ -461,8 +461,10 @@ export default function SettingsSecurityTab() {
                     className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-4 font-sans text-xs font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {deletingAccount && (
-                      <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
+                      <CircleNotch
+                        size={15}
+                        weight="bold"
+                        className="animate-spin"
                         aria-hidden="true"
                       />
                     )}

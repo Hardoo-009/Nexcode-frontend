@@ -3,16 +3,18 @@ import { Link } from 'react-router';
 import { useDispatch } from 'react-redux';
 import { toast } from 'sonner';
 import {
+  ArrowUpRight,
   Camera,
-  CheckCircle2,
-  ExternalLink,
+  CheckCircle,
+  CircleNotch,
   Flame,
-  Loader2,
-  Settings,
-  Shield,
-  Trash2,
+  GearSix,
+  GithubLogo,
+  LinkedinLogo,
+  ShieldCheck,
+  Trash,
   Trophy,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { updateUserAvatar } from '../../authSlice';
 import axiosClient from '../../utils/axiosClient';
 
@@ -207,9 +209,9 @@ export default function ProfileIdentityHero({
               className="absolute -right-0.5 -bottom-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text)] shadow-sm transition-colors hover:border-[var(--lp-accent)] hover:text-[var(--lp-accent)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {uploadingAvatar ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <CircleNotch size={15} weight="bold" className="animate-spin" aria-hidden="true" />
               ) : (
-                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                <Camera size={15} weight="duotone" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -222,16 +224,21 @@ export default function ProfileIdentityHero({
 
               {user?.role === 'admin' && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-accent)]">
-                  <Shield className="h-3 w-3" aria-hidden="true" />
+                  <ShieldCheck size={13} weight="duotone" aria-hidden="true" />
                   <span>Admin</span>
                 </span>
               )}
 
               <Link
                 to="/settings"
-                className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
+                className="group inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
               >
-                <Settings className="h-3 w-3" aria-hidden="true" />
+                <GearSix
+                  size={13}
+                  weight="duotone"
+                  className="transition-transform duration-200 motion-safe:group-hover:rotate-45"
+                  aria-hidden="true"
+                />
                 <span>Edit Settings</span>
               </Link>
             </div>
@@ -258,8 +265,9 @@ export default function ProfileIdentityHero({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
                   >
+                    <GithubLogo size={14} weight="duotone" aria-hidden="true" />
                     <span>GitHub</span>
-                    <ExternalLink className="h-3 w-3 text-[var(--lp-text-muted)]" aria-hidden="true" />
+                    <ArrowUpRight size={12} weight="bold" className="text-[var(--lp-text-muted)]" aria-hidden="true" />
                   </a>
                 )}
                 {isSafeHttpUrl(user?.linkedinUrl) && (
@@ -269,8 +277,9 @@ export default function ProfileIdentityHero({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-2.5 py-1 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
                   >
+                    <LinkedinLogo size={14} weight="duotone" aria-hidden="true" />
                     <span>LinkedIn</span>
-                    <ExternalLink className="h-3 w-3 text-[var(--lp-text-muted)]" aria-hidden="true" />
+                    <ArrowUpRight size={12} weight="bold" className="text-[var(--lp-text-muted)]" aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -288,7 +297,7 @@ export default function ProfileIdentityHero({
                     onClick={handleRemoveAvatar}
                     className="inline-flex cursor-pointer items-center gap-1 text-[var(--lp-text-muted)] transition-colors hover:text-[var(--lp-danger)] disabled:opacity-50"
                   >
-                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <Trash size={13} weight="duotone" aria-hidden="true" />
                     <span>{removingAvatar ? 'Removing...' : 'Remove photo'}</span>
                   </button>
                 </>
@@ -305,7 +314,8 @@ export default function ProfileIdentityHero({
                 Current Streak
               </span>
               <Flame
-                className="h-4 w-4"
+                size={17}
+                weight="duotone"
                 style={{
                   color:
                     currentStreak > 0
@@ -329,7 +339,9 @@ export default function ProfileIdentityHero({
                 Longest Streak
               </span>
               <Trophy
-                className="h-4 w-4 text-[var(--lp-accent)]"
+                size={17}
+                weight="duotone"
+                className="text-[var(--lp-accent)]"
                 aria-hidden="true"
               />
             </div>
@@ -346,8 +358,10 @@ export default function ProfileIdentityHero({
               <span className="font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)]">
                 Acceptance Rate
               </span>
-              <CheckCircle2
-                className="h-4 w-4 text-[var(--lp-success)]"
+              <CheckCircle
+                size={17}
+                weight="duotone"
+                className="text-[var(--lp-success)]"
                 aria-hidden="true"
               />
             </div>

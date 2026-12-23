@@ -1,5 +1,10 @@
 import { toast } from 'sonner';
-import { Check, RotateCcw } from 'lucide-react';
+import {
+  ArrowCounterClockwise,
+  Check,
+  Moon,
+  Sun,
+} from '@phosphor-icons/react';
 import useEditorPreferences from '../../hooks/useEditorPreferences';
 import useTheme from '../../hooks/useTheme';
 
@@ -124,9 +129,14 @@ export default function SettingsEditorTab() {
               resetPrefs();
               toast.success('Editor preferences reset');
             }}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
+            className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowCounterClockwise
+              size={14}
+              weight="duotone"
+              className="transition-transform duration-200 motion-safe:group-hover:-rotate-45"
+              aria-hidden="true"
+            />
             <span>Reset to Defaults</span>
           </button>
         </div>
@@ -357,12 +367,17 @@ export default function SettingsEditorTab() {
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-sans text-sm font-semibold text-[var(--lp-text)]">
-                    {item.title}
+                  <span className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[var(--lp-text)]">
+                    {item.id === 'dark' ? (
+                      <Moon size={15} weight="duotone" aria-hidden="true" />
+                    ) : (
+                      <Sun size={15} weight="duotone" aria-hidden="true" />
+                    )}
+                    <span>{item.title}</span>
                   </span>
                   {active && (
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]">
-                      <Check className="h-3 w-3" aria-hidden="true" />
+                      <Check size={12} weight="bold" aria-hidden="true" />
                     </span>
                   )}
                 </div>
