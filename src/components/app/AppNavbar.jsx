@@ -142,10 +142,11 @@ export default function AppNavbar({
             />
             <Link
               to={backTo}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 font-sans text-[13px] font-medium text-[var(--lp-text-muted,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] hover:text-[var(--lp-text,var(--color-text))]"
+              aria-label="Back to all problems"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-2 py-1.5 font-sans text-[13px] font-medium text-[var(--lp-text-muted,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] hover:text-[var(--lp-text,var(--color-text))] sm:px-2.5"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{backLabel}</span>
+              <span className="hidden sm:inline">{backLabel}</span>
             </Link>
             {breadcrumb && (
               <div className="hidden min-w-0 items-center gap-2.5 lg:flex">
@@ -176,7 +177,7 @@ export default function AppNavbar({
             aria-haspopup="menu"
             aria-controls="app-user-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] pr-3 pl-1.5 font-sans text-sm font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover,var(--color-border-hover))] hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] px-1.5 font-sans text-sm font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover,var(--color-border-hover))] hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] sm:gap-2 sm:pr-3 sm:pl-1.5 ${
               compact ? 'h-8.5' : 'h-9'
             }`}
           >
@@ -186,7 +187,7 @@ export default function AppNavbar({
             >
               {initials}
             </span>
-            <span className="max-w-[110px] truncate text-[13.5px]">
+            <span className="hidden max-w-[110px] truncate text-[13.5px] sm:inline">
               {user?.firstName || 'Account'}
             </span>
             <ChevronDown

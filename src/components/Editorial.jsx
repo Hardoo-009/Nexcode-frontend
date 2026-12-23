@@ -153,13 +153,13 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
   return (
     <div
       ref={wrapperRef}
-      className={`flex flex-col overflow-hidden rounded-[8px] border border-border bg-surface ${
+      className={`flex flex-col overflow-hidden rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface)] ${
         isFullscreen ? 'h-screen w-screen rounded-none border-0' : 'w-full'
       }`}
     >
       {/* 16:9 Video Canvas */}
       <div
-        className={`relative w-full bg-[#09111b] ${
+        className={`relative w-full bg-[#171513] ${
           isFullscreen ? 'flex flex-1 min-h-0 items-center justify-center' : ''
         }`}
       >
@@ -188,14 +188,25 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
             setCurrentTime(finalDur);
             setIsPlaying(false);
           }}
-          className={`w-full cursor-pointer bg-[#09111b] ${
+          className={`w-full cursor-pointer bg-[#171513] ${
             isFullscreen ? 'max-h-full object-contain' : 'aspect-video'
           }`}
         />
+
+        {!isPlaying && (
+          <button
+            type="button"
+            onClick={togglePlayPause}
+            aria-label="Play video"
+            className="absolute inset-0 m-auto flex h-13 w-13 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xs transition-transform duration-150 ease-out hover:scale-105 hover:bg-black/60"
+          >
+            <Play className="h-5 w-5 translate-x-[1px] fill-current" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Control Bar Below Video */}
-      <div className="shrink-0 border-t border-border bg-surface-elevated px-3.5 py-2.5 text-text">
+      <div className="shrink-0 border-t border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-3.5 py-2.5 text-[var(--lp-text)]">
         {/* Progress Scrubber */}
         <div className="flex items-center gap-3">
           <input
@@ -207,9 +218,9 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
             onChange={handleSeek}
             aria-label="Seek video timeline"
             style={{
-              background: `linear-gradient(to right, var(--color-accent) ${progressPct}%, var(--color-border) ${progressPct}%)`,
+              background: `linear-gradient(to right, var(--lp-accent) ${progressPct}%, var(--lp-border) ${progressPct}%)`,
             }}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-accent"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-[var(--lp-accent)]"
           />
         </div>
 
@@ -220,7 +231,7 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
               type="button"
               onClick={togglePlayPause}
               aria-label={isPlaying ? 'Pause video' : 'Play video'}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] bg-accent text-accent-fg transition-colors duration-150 ease-out hover:bg-accent-hover"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--lp-accent)] text-[var(--lp-accent-fg)] transition-opacity duration-150 ease-out hover:opacity-90"
             >
               {isPlaying ? (
                 <Pause className="h-4 w-4" aria-hidden="true" />
@@ -234,7 +245,7 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
               onClick={() => skipBy(-10)}
               aria-label="Skip backward 10 seconds"
               title="Back 10s"
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-surface px-2 font-mono text-[11px] font-medium text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:text-text"
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2 font-mono text-[11px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>10s</span>
@@ -245,14 +256,16 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
               onClick={() => skipBy(10)}
               aria-label="Skip forward 10 seconds"
               title="Forward 10s"
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] border border-border bg-surface px-2 font-mono text-[11px] font-medium text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:text-text"
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2 font-mono text-[11px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
             >
               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>10s</span>
             </button>
 
-            <span className="ml-1.5 font-mono text-xs tabular-nums text-text-muted">
-              <span className="text-text">{formatTime(currentTime)}</span>
+            <span className="ml-1.5 font-mono text-xs tabular-nums text-[var(--lp-text-muted)]">
+              <span className="text-[var(--lp-text)]">
+                {formatTime(currentTime)}
+              </span>
               {' / '}
               <span>{formatTime(videoDuration)}</span>
             </span>
@@ -265,7 +278,7 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:text-text"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
               >
                 {isMuted || volume === 0 ? (
                   <VolumeX className="h-4 w-4" aria-hidden="true" />
@@ -281,7 +294,7 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
                 aria-label="Volume"
-                className="hidden h-1 w-16 cursor-pointer accent-accent sm:block"
+                className="hidden h-1 w-16 cursor-pointer accent-[var(--lp-accent)] sm:block"
               />
             </div>
 
@@ -294,8 +307,8 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                 onClick={() => setSettingsOpen((prev) => !prev)}
                 className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border transition-colors duration-150 ease-out ${
                   settingsOpen
-                    ? 'border-accent bg-surface text-accent'
-                    : 'border-border bg-surface text-text-muted hover:border-border-hover hover:text-text'
+                    ? 'border-[var(--lp-accent)] bg-[var(--lp-surface)] text-[var(--lp-accent)]'
+                    : 'border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-secondary)] hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]'
                 }`}
               >
                 <Settings className="h-4 w-4" aria-hidden="true" />
@@ -305,10 +318,10 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                 <div
                   role="dialog"
                   aria-label="Video playback settings"
-                  className="absolute right-0 bottom-full z-20 mb-2 w-52 rounded-[8px] border border-border bg-surface p-3 shadow-[0_12px_32px_rgba(0,0,0,0.35)] [[data-nexcode-theme='light']_&]:shadow-[0_12px_32px_rgba(15,23,42,0.12)]"
+                  className="absolute right-0 bottom-full z-20 mb-2 w-52 rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-menu)] p-3 shadow-xl"
                 >
                   <div>
-                    <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                    <p className="mb-2 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lp-text-muted)]">
                       Speed
                     </p>
                     <div className="grid grid-cols-5 gap-1">
@@ -321,8 +334,8 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                             onClick={() => handleSpeedChange(rate)}
                             className={`cursor-pointer rounded-[4px] py-1 font-mono text-[11px] font-medium transition-colors duration-150 ease-out ${
                               active
-                                ? 'bg-accent text-accent-fg'
-                                : 'bg-surface-elevated text-text-muted hover:text-text'
+                                ? 'bg-[var(--lp-accent)] text-[var(--lp-accent-fg)]'
+                                : 'bg-[var(--lp-surface-elevated)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]'
                             }`}
                           >
                             {rate}x
@@ -332,8 +345,8 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5">
-                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                  <div className="mt-3 flex items-center justify-between border-t border-[var(--lp-border)] pt-2.5">
+                    <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lp-text-muted)]">
                       Loop
                     </span>
                     <button
@@ -341,10 +354,10 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
                       role="switch"
                       aria-checked={isLoop}
                       onClick={() => setIsLoop((prev) => !prev)}
-                      className={`cursor-pointer rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-out ${
+                      className={`cursor-pointer rounded-[5px] border px-2 py-0.5 font-sans text-[11px] font-medium transition-colors duration-150 ease-out ${
                         isLoop
-                          ? 'border-accent/40 bg-accent/12 text-accent'
-                          : 'border-border bg-surface-elevated text-text-muted hover:text-text'
+                          ? 'border-[var(--lp-accent)] bg-[var(--lp-surface-elevated)] text-[var(--lp-accent)]'
+                          : 'border-[var(--lp-border)] bg-[var(--lp-surface-well)] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]'
                       }`}
                     >
                       {isLoop ? 'On' : 'Off'}
@@ -361,7 +374,7 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
               aria-label={
                 isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
               }
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted transition-colors duration-150 ease-out hover:border-border-hover hover:text-text"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
             >
               {isFullscreen ? (
                 <Minimize className="h-4 w-4" aria-hidden="true" />

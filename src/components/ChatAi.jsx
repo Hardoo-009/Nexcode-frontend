@@ -8,10 +8,10 @@ import {
   Check,
   Copy,
   Lightbulb,
-  Loader2,
   RefreshCw,
   RotateCcw,
-  Terminal,
+  Sparkles,
+  Square,
   ThumbsDown,
   ThumbsUp,
   Zap,
@@ -55,12 +55,11 @@ function ChatAi({ problem, code, language, onApplyCode }) {
   const [messages, setMessages] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [displayedLastText, setDisplayedLastText] = useState('');
   const [showJumpToBottom, setShowJumpToBottom] = useState(false);
   const chatScrollRef = useRef(null);
   const isAtBottomRef = useRef(true);
-  const targetTextRef = useRef('');
-  const revealedRef = useRef('');
+  const streamBufferRef = useRef('');
+  const streamRafRef = useRef(null);
 
   const handleChatScroll = () => {
     const el = chatScrollRef.current;
@@ -82,6 +81,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
   const [copiedMessage, setCopiedMessage] = useState(null);
   const [feedback, setFeedback] = useState({});
   const requestLock = useRef(false);
+  const abortControllerRef = useRef(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -104,6 +104,9 @@ function ChatAi({ problem, code, language, onApplyCode }) {
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   };
 
+  const lastMessageContent =
+    chatMessages[chatMessages.length - 1]?.parts?.[0]?.text || '';
+
   useEffect(() => {
     if (!isAtBottomRef.current) return;
 
@@ -111,71 +114,61 @@ function ChatAi({ problem, code, language, onApplyCode }) {
       top: chatScrollRef.current.scrollHeight,
       behavior: 'auto',
     });
-  }, [displayedLastText, chatMessages.length]);
+  }, [lastMessageContent, chatMessages.length]);
 
+  // Reset chat & abort any in-flight stream when switching problems
   useEffect(() => {
-    const last = chatMessages[chatMessages.length - 1];
-
-    if (!last || last.role !== 'model') {
-      targetTextRef.current = '';
-      revealedRef.current = '';
-      return;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    requestLock.current = false;
+    streamBufferRef.current = '';
+    if (streamRafRef.current) {
+      cancelAnimationFrame(streamRafRef.current);
+      streamRafRef.current = null;
     }
+    setMessages([]);
+    setChatMessages([]);
+    setLoading(false);
+    setStreaming(false);
+    setShowJumpToBottom(false);
+  }, [problem?._id]);
 
-    const fullText =
-      last.parts?.map((part) => part.text || '').join('\n') || '';
-
-    targetTextRef.current = fullText;
-  }, [chatMessages]);
-
-  useEffect(() => {
-    let animationFrame;
-    let previousTime = 0;
-    let characterAccumulator = 0;
-
-    const CHARACTERS_PER_SECOND = 18;
-
-    const animate = (timestamp) => {
-      if (!previousTime) previousTime = timestamp;
-
-      const delta = Math.min(timestamp - previousTime, 100);
-      previousTime = timestamp;
-
-      const target = targetTextRef.current;
-      const revealed = revealedRef.current;
-
-      if (revealed.length < target.length) {
-        characterAccumulator += (delta / 1000) * CHARACTERS_PER_SECOND;
-
-        const charactersToReveal = Math.floor(characterAccumulator);
-
-        if (charactersToReveal > 0) {
-          characterAccumulator -= charactersToReveal;
-
-          const next = target.slice(0, revealed.length + charactersToReveal);
-
-          revealedRef.current = next;
-          setDisplayedLastText(next);
-        }
+  const flushStreamBuffer = () => {
+    if (streamRafRef.current) {
+      cancelAnimationFrame(streamRafRef.current);
+      streamRafRef.current = null;
+    }
+    const text = streamBufferRef.current;
+    setChatMessages((prev) => {
+      const updated = [...prev];
+      const lastIndex = updated.length - 1;
+      if (updated[lastIndex]?.role === 'model') {
+        updated[lastIndex] = {
+          role: 'model',
+          parts: [{ text }],
+        };
       }
+      return updated;
+    });
+  };
 
-      animationFrame = requestAnimationFrame(animate);
-    };
-
-    animationFrame = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-    };
-  }, []);
+  const handleStop = () => {
+    if (!abortControllerRef.current) return;
+    abortControllerRef.current.abort();
+    abortControllerRef.current = null;
+    flushStreamBuffer();
+  };
 
   const requestAI = async (conversation) => {
     if (requestLock.current) return;
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     requestLock.current = true;
     setLoading(true);
     setStreaming(true);
-    setDisplayedLastText('');
+    streamBufferRef.current = '';
 
     let fullResponse = '';
     let assistantAdded = false;
@@ -194,6 +187,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
         method: 'POST',
         credentials: 'include',
         cache: 'no-store',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'text/plain',
@@ -247,24 +241,22 @@ function ChatAi({ problem, code, language, onApplyCode }) {
         });
         if (!chunk) continue;
         fullResponse += chunk;
-        setChatMessages((prev) => {
-          const updated = [...prev];
-          const lastIndex = updated.length - 1;
-
-          if (updated[lastIndex]?.role === 'model') {
-            updated[lastIndex] = {
-              role: 'model',
-              parts: [{ text: fullResponse }],
-            };
-          }
-          return updated;
-        });
+        streamBufferRef.current = fullResponse;
+        if (!streamRafRef.current) {
+          streamRafRef.current = requestAnimationFrame(flushStreamBuffer);
+        }
       }
 
       const remaining = decoder.decode();
 
       if (remaining) {
         fullResponse += remaining;
+        streamBufferRef.current = fullResponse;
+      }
+
+      if (streamRafRef.current) {
+        cancelAnimationFrame(streamRafRef.current);
+        streamRafRef.current = null;
       }
 
       if (!fullResponse.trim()) {
@@ -291,6 +283,25 @@ function ChatAi({ problem, code, language, onApplyCode }) {
         return updated;
       });
     } catch (error) {
+      if (error?.name === 'AbortError') {
+        if (fullResponse.trim()) {
+          const partialMessage = {
+            role: 'model',
+            parts: [{ text: fullResponse }],
+          };
+          setMessages([...conversation, partialMessage]);
+        } else if (assistantAdded) {
+          setChatMessages((prev) => {
+            const updated = [...prev];
+            if (updated[updated.length - 1]?.role === 'model') {
+              updated.pop();
+            }
+            return updated;
+          });
+        }
+        return;
+      }
+
       console.error('AI streaming error:', error);
 
       if (assistantAdded) {
@@ -327,6 +338,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
         ]);
       }
     } finally {
+      abortControllerRef.current = null;
       requestLock.current = false;
       setLoading(false);
       setStreaming(false);
@@ -410,35 +422,41 @@ function ChatAi({ problem, code, language, onApplyCode }) {
   const languageLabel = formatLanguageLabel(language);
   const hasCode = typeof code === 'string';
   const lineCount = hasCode ? (code ? code.split('\n').length : 0) : null;
+  const lastMsg = chatMessages[chatMessages.length - 1];
+  const hasStartedText =
+    streaming && lastMsg?.role === 'model' && getText(lastMsg).length > 0;
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#0d1520] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--lp-surface)]">
       {/* Live Workspace Context Strip */}
-      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[#1e2d40] bg-[#111c2b] px-4 [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#f8fafc]">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Terminal
-            className="h-3.5 w-3.5 shrink-0 text-accent"
+          <Sparkles
+            className="h-3.5 w-3.5 shrink-0 text-[var(--lp-warning)]"
             aria-hidden="true"
           />
-          <span className="font-sans text-[13px] font-semibold text-text">
+          <span className="font-sans text-[13px] font-semibold text-[var(--lp-text)]">
             AI Tutor
           </span>
-          <span aria-hidden="true" className="text-text-muted/50">
+          <span aria-hidden="true" className="text-[var(--lp-text-muted)]">
             &middot;
           </span>
-          <span className="rounded-[4px] border border-[#1e2d40] bg-[#0d1520] px-1.5 py-0.5 font-mono text-[11px] font-medium text-accent [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
+          <span className="rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-text)]">
             {languageLabel}
           </span>
           {lineCount !== null && (
-            <span className="hidden rounded-[4px] border border-[#1e2d40] bg-[#0d1520] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-text-muted sm:inline-block [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
-              {lineCount} {lineCount === 1 ? 'line' : 'lines'}
+            <span className="hidden rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--lp-text-muted)] sm:inline-block">
+              {lineCount}{' '}
+              <span className="font-sans">
+                {lineCount === 1 ? 'line' : 'lines'}
+              </span>
             </span>
           )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
           {problem?.title && (
-            <span className="max-w-[160px] truncate rounded-[4px] border border-[#1e2d40] bg-[#0d1520] px-2 py-0.5 font-mono text-[11px] text-text-muted [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
+            <span className="hidden max-w-[160px] truncate rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 py-0.5 font-sans text-[11px] text-[var(--lp-text-secondary)] sm:inline-block">
               {problem.title}
             </span>
           )}
@@ -450,10 +468,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
               onClick={() => {
                 setMessages([]);
                 setChatMessages([]);
-                setDisplayedLastText('');
+                streamBufferRef.current = '';
                 setShowJumpToBottom(false);
               }}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-text-muted transition-colors duration-150 ease-out hover:border-[#1e2d40] hover:bg-[#0d1520] hover:text-text [[data-nexcode-theme='light']_&]:hover:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:hover:bg-[#ffffff]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--lp-border)] hover:bg-[var(--lp-surface-well)] hover:text-[var(--lp-text)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -466,22 +484,22 @@ function ChatAi({ problem, code, language, onApplyCode }) {
         <div
           ref={chatScrollRef}
           onScroll={handleChatScroll}
-          className="h-full overflow-y-auto px-4 py-5 sm:px-5"
+          className="ws-scroll h-full overflow-y-auto px-4 py-5 sm:px-5"
         >
           {chatMessages.length === 0 && (
             <div className="mx-auto max-w-[460px] py-3">
-              <h2 className="font-display text-[18px] font-semibold tracking-[-0.015em] text-text">
+              <h2 className="font-display text-[18px] font-semibold tracking-[-0.015em] text-[var(--lp-text)]">
                 Debug, analyze, or get a nudge.
               </h2>
 
-              <p className="mt-1.5 text-[13.5px] leading-[1.6] text-text-muted">
+              <p className="mt-1.5 font-sans text-[13.5px] leading-[1.6] text-[var(--lp-text-secondary)]">
                 Context-aware for this problem and your active editor buffer.
                 Guides your thinking before giving away the answer.
               </p>
 
               <div className="mt-6">
-                <p className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-                  QUICK ACTIONS
+                <p className="mb-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lp-text-muted)]">
+                  Quick Actions
                 </p>
 
                 <div className="space-y-2">
@@ -493,24 +511,33 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         type="button"
                         disabled={loading}
                         onClick={() => handleSuggestion(item.prompt)}
-                        className="group flex w-full cursor-pointer items-center gap-3 rounded-[8px] border border-[#1e2d40] bg-[#111c2b] px-3.5 py-3 text-left transition-colors duration-150 ease-out hover:border-accent/40 hover:bg-[#162334] disabled:cursor-not-allowed disabled:opacity-60 [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#f8fafc] [[data-nexcode-theme='light']_&]:hover:bg-[#eef2f6]"
+                        className="group flex w-full cursor-pointer items-center gap-3 rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-3.5 py-3 text-left transition-[border-color,background-color,transform] duration-150 ease-out hover:-translate-y-0.5 hover:border-[var(--lp-border-hover)] hover:bg-[var(--lp-surface-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[#1e2d40] bg-[#0d1520] text-accent [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
+                        <div
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border"
+                          style={{
+                            backgroundColor:
+                              'color-mix(in srgb, var(--lp-warning) 10%, var(--lp-surface))',
+                            borderColor:
+                              'color-mix(in srgb, var(--lp-warning) 28%, transparent)',
+                            color: 'var(--lp-warning)',
+                          }}
+                        >
                           <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="text-[13.5px] font-medium text-text">
+                          <div className="font-sans text-[13.5px] font-medium text-[var(--lp-text)]">
                             {item.label}
                           </div>
-                          <div className="mt-0.5 text-[12px] leading-[1.4] text-text-muted">
+                          <div className="mt-0.5 font-sans text-[12px] leading-[1.4] text-[var(--lp-text-secondary)]">
                             {item.subtitle}
                           </div>
                         </div>
 
                         <ArrowRight
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform duration-150 ease-out group-hover:text-accent motion-safe:group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--lp-text-muted)] transition-transform duration-150 ease-out group-hover:text-[var(--lp-warning)] motion-safe:group-hover:translate-x-0.5"
                         />
                       </button>
                     );
@@ -532,10 +559,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                   return (
                     <div
                       key={index}
-                      className="rounded-[8px] border border-[#1e2d40] bg-[#111c2b] px-3.5 py-2.5 [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#f8fafc]"
+                      className="rounded-[10px] border border-[var(--lp-border-well)] bg-[var(--lp-surface-well)] px-3.5 py-2.5"
                     >
-                      <div className="mb-1 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-                        YOU
+                      <div className="mb-1 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lp-text-muted)]">
+                        You
                       </div>
                       <ChatMessage message={msg} onApplyCode={onApplyCode} />
                     </div>
@@ -556,9 +583,9 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                       <div className="flex items-center gap-2">
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-accent"
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--lp-warning)]"
                         />
-                        <span className="font-mono text-[11px] font-medium text-text-muted">
+                        <span className="font-sans text-[11px] font-medium text-[var(--lp-text-muted)]">
                           AI Tutor
                         </span>
                       </div>
@@ -566,13 +593,13 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                       <button
                         type="button"
                         onClick={() => copyResponse(text, index)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-2 py-0.5 font-mono text-[11px] text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] px-2 py-0.5 font-sans text-[11px] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
                         title="Copy response"
                       >
                         {copiedMessage === index ? (
                           <Check
                             size={12}
-                            className="text-success"
+                            className="text-[var(--lp-success)]"
                             aria-hidden="true"
                           />
                         ) : (
@@ -584,21 +611,13 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                       </button>
                     </div>
 
-                    <ChatMessage
-                      message={
-                        index === chatMessages.length - 1 &&
-                        msg.role === 'model'
-                          ? { ...msg, parts: [{ text: displayedLastText }] }
-                          : msg
-                      }
-                      onApplyCode={onApplyCode}
-                    />
+                    <ChatMessage message={msg} onApplyCode={onApplyCode} />
 
                     <div className="mt-2 flex items-center gap-1">
                       {index === chatMessages.length - 1 && (
                         <button
                           type="button"
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] px-2 py-1 font-mono text-[11px] text-text-muted transition-colors duration-150 ease-out hover:bg-surface-elevated hover:text-text disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] px-2 py-1 font-sans text-[11px] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-50"
                           onClick={regenerateResponse}
                           disabled={loading}
                           title="Regenerate response"
@@ -612,10 +631,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         type="button"
                         onClick={() => handleFeedback(index, 'up')}
                         aria-label="Mark response helpful"
-                        className={`inline-flex cursor-pointer items-center rounded-[4px] p-1 transition-colors duration-150 ease-out hover:bg-surface-elevated ${
+                        className={`inline-flex cursor-pointer items-center rounded-[5px] p-1 transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] ${
                           feedback[index] === 'up'
-                            ? 'text-success'
-                            : 'text-text-muted hover:text-text'
+                            ? 'text-[var(--lp-success)]'
+                            : 'text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]'
                         }`}
                         title="Helpful"
                       >
@@ -626,10 +645,10 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                         type="button"
                         onClick={() => handleFeedback(index, 'down')}
                         aria-label="Mark response not helpful"
-                        className={`inline-flex cursor-pointer items-center rounded-[4px] p-1 transition-colors duration-150 ease-out hover:bg-surface-elevated ${
+                        className={`inline-flex cursor-pointer items-center rounded-[5px] p-1 transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] ${
                           feedback[index] === 'down'
-                            ? 'text-danger'
-                            : 'text-text-muted hover:text-text'
+                            ? 'text-[var(--lp-danger)]'
+                            : 'text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]'
                         }`}
                         title="Not helpful"
                       >
@@ -642,7 +661,7 @@ function ChatAi({ problem, code, language, onApplyCode }) {
             </div>
           )}
 
-          {(loading || streaming) && (
+          {loading && !hasStartedText && (
             <TypingIndicator languageLabel={languageLabel} />
           )}
 
@@ -654,19 +673,22 @@ function ChatAi({ problem, code, language, onApplyCode }) {
           <button
             type="button"
             onClick={jumpToBottom}
-            className="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-[#1e2d40] bg-[#111c2b] px-3 py-1 font-mono text-[11px] font-medium text-text shadow-md transition-colors duration-150 ease-out hover:border-accent [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]"
+            className="absolute bottom-3 left-1/2 z-10 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-3 py-1 font-sans text-[11px] font-medium text-[var(--lp-text)] shadow-md transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)]"
           >
-            <ArrowDown className="h-[13px] w-[13px] text-accent" aria-hidden="true" />
+            <ArrowDown
+              className="h-[13px] w-[13px] text-[var(--lp-warning)]"
+              aria-hidden="true"
+            />
             <span>Jump to bottom</span>
           </button>
         )}
       </div>
 
       {/* Machined Inset Composer Footer */}
-      <div className="shrink-0 border-t border-[#1e2d40] bg-[#0d1520] p-3 [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]">
+      <div className="shrink-0 border-t border-[var(--lp-border)] bg-[var(--lp-surface)] p-3">
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-[10px] border border-[#1e2d40] bg-[#0a111c] transition-[border-color,box-shadow] duration-150 ease-out focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 [[data-nexcode-theme='light']_&]:border-[#d8e0ea] [[data-nexcode-theme='light']_&]:bg-[#ffffff]"
+          className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] transition-[border-color,box-shadow] duration-150 ease-out focus-within:border-[var(--lp-accent)] focus-within:ring-2 focus-within:ring-[var(--lp-accent)]/20"
         >
           <textarea
             {...messageField}
@@ -692,30 +714,38 @@ function ChatAi({ problem, code, language, onApplyCode }) {
                 event.currentTarget.form?.requestSubmit();
               }
             }}
-            className="max-h-[140px] w-full resize-none bg-transparent px-3.5 pt-3 pb-1 text-sm text-text placeholder:text-text-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="ws-scroll max-h-[140px] w-full resize-none bg-transparent px-3.5 pt-3 pb-1 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           <div className="flex items-center justify-between px-3 pt-1 pb-2.5">
-            <span className="font-mono text-[11px] text-text-muted">
+            <span className="font-sans text-[11px] text-[var(--lp-text-muted)]">
               Enter to send &middot; Shift+Enter for new line
             </span>
 
-            <button
-              type="submit"
-              aria-label="Send message"
-              disabled={loading || !!errors.message}
-              className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[6px] bg-accent text-accent-fg transition-colors duration-150 ease-out hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
+            {loading || streaming ? (
+              <button
+                type="button"
+                onClick={handleStop}
+                aria-label="Stop generating"
+                title="Stop generating"
+                className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] bg-[var(--lp-accent)] text-[var(--lp-accent-fg)] transition-opacity duration-150 ease-out hover:opacity-90"
+              >
+                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                aria-label="Send message"
+                disabled={!!errors.message}
+                className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[7px] bg-[var(--lp-accent)] text-[var(--lp-accent-fg)] transition-opacity duration-150 ease-out hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
                 <ArrowUp className="h-[15px] w-[15px]" aria-hidden="true" />
-              )}
-            </button>
+              </button>
+            )}
           </div>
         </form>
 
-        <p className="mt-2 text-center font-mono text-[11px] text-text-muted">
+        <p className="mt-2 text-center font-sans text-[11px] text-[var(--lp-text-muted)]">
           AI can make mistakes. Verify code on Judge0 CE.
         </p>
       </div>

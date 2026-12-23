@@ -51,27 +51,15 @@ function CodeBlock({ code, language = 'text', onApply }) {
     }[language.toLowerCase()] || language.toLowerCase();
 
   return (
-    <div
-      className={`my-3 overflow-hidden rounded-[8px] border ${
-        isLight
-          ? 'border-[#d8e0ea] bg-[#fafbfd] text-[#1e293b]'
-          : 'border-[#1e2d40] bg-[#0a111c] text-[#e2e8f0]'
-      }`}
-    >
-      <div
-        className={`flex items-center justify-between gap-3 border-b px-3 py-1.5 ${
-          isLight
-            ? 'border-[#d8e0ea] bg-[#f8fafc]'
-            : 'border-[#1e2d40] bg-[#111c2b]'
-        }`}
-      >
-        <div className="flex items-center gap-2 font-mono text-[11px]">
-          <Code2 size={13} className="text-accent" aria-hidden="true" />
-          <span
-            className={`font-medium uppercase tracking-[0.06em] ${
-              isLight ? 'text-[#0f172a]' : 'text-[#e2e8f0]'
-            }`}
-          >
+    <div className="my-3 overflow-hidden rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] text-[var(--lp-text)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-3 py-1.5">
+        <div className="flex items-center gap-2 font-sans text-[11px]">
+          <Code2
+            size={13}
+            className="text-[var(--lp-warning)]"
+            aria-hidden="true"
+          />
+          <span className="font-semibold uppercase tracking-[0.06em] text-[var(--lp-text)]">
             {language}
           </span>
         </div>
@@ -81,11 +69,7 @@ function CodeBlock({ code, language = 'text', onApply }) {
             <button
               type="button"
               onClick={() => onApply(code)}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-out hover:border-accent ${
-                isLight
-                  ? 'border-[#d8e0ea] bg-[#ffffff] text-[#0f172a]'
-                  : 'border-[#1e2d40] bg-[#0a111c] text-[#e2e8f0]'
-              }`}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-text)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)]"
               title="Apply code to editor"
             >
               <ArrowDownToLine size={12} aria-hidden="true" />
@@ -96,17 +80,21 @@ function CodeBlock({ code, language = 'text', onApply }) {
           <button
             type="button"
             onClick={copyCode}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-[4px] border px-2 py-0.5 font-mono text-[11px] font-medium transition-colors duration-150 ease-out hover:border-accent ${
-              isLight
-                ? 'border-[#d8e0ea] bg-[#ffffff] text-[#0f172a]'
-                : 'border-[#1e2d40] bg-[#0a111c] text-[#e2e8f0]'
-            }`}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-text)] transition-colors duration-150 ease-out hover:border-[var(--lp-border-hover)]"
             title="Copy code"
           >
             {copied ? (
-              <Check size={12} className="text-success" aria-hidden="true" />
+              <Check
+                size={12}
+                className="text-[var(--lp-success)]"
+                aria-hidden="true"
+              />
             ) : (
-              <Copy size={12} className="text-text-muted" aria-hidden="true" />
+              <Copy
+                size={12}
+                className="text-[var(--lp-text-muted)]"
+                aria-hidden="true"
+              />
             )}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
@@ -120,7 +108,7 @@ function CodeBlock({ code, language = 'text', onApply }) {
         customStyle={{
           margin: 0,
           padding: '12px 14px',
-          background: isLight ? '#fafbfd' : '#0a111c',
+          background: isLight ? '#f8fafc' : '#1c1a18',
           fontSize: '12.5px',
           lineHeight: '1.65',
           fontVariantLigatures: 'none',
