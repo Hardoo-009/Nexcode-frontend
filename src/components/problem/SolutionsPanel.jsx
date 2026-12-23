@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import { Check, Copy } from 'lucide-react';
 
 function formatLanguageLabel(lang) {
@@ -39,6 +40,7 @@ export default function SolutionsPanel({ problemTitle, solutions = [] }) {
     try {
       await navigator.clipboard.writeText(codeText);
       setCopiedIndex(idx);
+      toast.success('Code copied to clipboard');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => {
         setCopiedIndex(null);

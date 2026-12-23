@@ -1,0 +1,317 @@
+import { useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { toast } from 'sonner';
+import {
+  Camera,
+  CheckCircle2,
+  Flame,
+  Loader2,
+  Shield,
+  Trash2,
+  Trophy,
+} from 'lucide-react';
+import { updateUserAvatar } from '../../authSlice';
+import axiosClient from '../../utils/axiosClient';
+
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+function getInitials(user) {
+  const first = String(user?.firstName || '').trim();
+  const last = String(user?.lastName || '').trim();
+  if (first && last) return `${first[0]}${last[0]}`.toUpperCase();
+  if (first) return first[0].toUpperCase();
+  return 'N';
+}
+
+function formatMemberSince(dateStr) {
+  if (!dateStr) return null;
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export default function ProfileIdentityHero({
+  user,
+  overview,
+  heatmap,
+  onAvatarUpdated,
+}) {
+  const dispatch = useDispatch();
+  const fileInputRef = useRef(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [removingAvatar, setRemovingAvatar] = useState(false);
+  const [failedUrl, setFailedUrl] = useState(null);
+
+  const initials = getInitials(user);
+  const fullName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Developer';
+  const memberSince = formatMemberSince(user?.createdAt);
+  const showImage = Boolean(user?.avatarUrl) && failedUrl !== user?.avatarUrl;
+
+  const currentStreak = Number(heatmap?.currentStreak) || 0;
+  const longestStreak = Number(heatmap?.longestStreak) || 0;
+  const acceptanceRate = Number(overview?.acceptanceRate) || 0;
+  const acceptedRuns = Number(overview?.acceptedSubmissions) || 0;
+  const totalRuns = Number(overview?.totalSubmissions) || 0;
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error('Please upload a JPG, PNG, or WebP image.');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      toast.error('Profile photo must be 5 MB or smaller.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    const toastId = toast.loading('Uploading profile photo...');
+
+    try {
+      // 1. Get Cloudinary signature from backend
+      const sigRes = await axiosClient.get('/user/avatar/signature');
+      const {
+        signature,
+        timestamp,
+        public_id,
+        api_key,
+        upload_url,
+        folder,
+      } = sigRes.data;
+
+      // 2. Upload directly to Cloudinary via fetch (no credentials/CORS conflict)
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', api_key);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      if (folder) formData.append('folder', folder);
+      if (public_id) formData.append('public_id', public_id);
+      formData.append('overwrite', 'true');
+      formData.append('invalidate', 'true');
+
+      const cloudRes = await fetch(upload_url, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const cloudData = await cloudRes.json();
+      if (!cloudRes.ok || !cloudData?.secure_url) {
+        throw new Error(
+          cloudData?.error?.message || 'Cloudinary upload failed.',
+        );
+      }
+
+      // 3. Persist avatar URL in backend
+      const saveRes = await axiosClient.patch('/user/avatar', {
+        secureUrl: cloudData.secure_url,
+        publicId: cloudData.public_id,
+      });
+
+      const nextUrl =
+        saveRes?.data?.avatarUrl ||
+        saveRes?.data?.user?.avatarUrl ||
+        cloudData.secure_url;
+
+      setFailedUrl(null);
+      dispatch(updateUserAvatar(nextUrl));
+      onAvatarUpdated?.(nextUrl);
+      toast.success('Profile photo updated', { id: toastId });
+    } catch (err) {
+      console.error('Avatar upload error:', err);
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          'Failed to upload profile photo.',
+        { id: toastId },
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    if (removingAvatar || uploadingAvatar) return;
+    setRemovingAvatar(true);
+    const toastId = toast.loading('Removing profile photo...');
+
+    try {
+      await axiosClient.delete('/user/avatar');
+      dispatch(updateUserAvatar(null));
+      onAvatarUpdated?.(null);
+      toast.success('Profile photo removed', { id: toastId });
+    } catch (err) {
+      console.error('Remove avatar error:', err);
+      toast.error(
+        err.response?.data?.message || 'Unable to remove profile photo.',
+        { id: toastId },
+      );
+    } finally {
+      setRemovingAvatar(false);
+    }
+  };
+
+  return (
+    <section className="profile-card rounded-[14px] p-5 sm:p-6">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        {/* Left: Avatar + Identity */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="relative h-[72px] w-[72px] shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="sr-only"
+              aria-label="Upload profile photo"
+            />
+
+            {showImage ? (
+              <img
+                src={user.avatarUrl}
+                alt={fullName}
+                onError={() => setFailedUrl(user.avatarUrl)}
+                className="h-[72px] w-[72px] rounded-full border border-[var(--lp-border-hover)] object-cover"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[var(--lp-border-hover)] bg-[var(--lp-surface-elevated)] font-display text-[24px] font-semibold text-[var(--lp-text)]"
+              >
+                {initials}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={uploadingAvatar || removingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Change profile photo"
+              title="Upload photo (JPG, PNG, WebP up to 5 MB)"
+              className="absolute -right-0.5 -bottom-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text)] shadow-sm transition-colors hover:border-[var(--lp-accent)] hover:text-[var(--lp-accent)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {uploadingAvatar ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-[var(--lp-text)] sm:text-[25px]">
+                {fullName}
+              </h1>
+
+              {user?.role === 'admin' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-accent)]">
+                  <Shield className="h-3 w-3" aria-hidden="true" />
+                  <span>Admin</span>
+                </span>
+              )}
+            </div>
+
+            {user?.emailId && (
+              <p className="mt-0.5 truncate font-sans text-[13.5px] text-[var(--lp-text-secondary)]">
+                {user.emailId}
+              </p>
+            )}
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs text-[var(--lp-text-muted)]">
+              {memberSince && <span>Member since {memberSince}</span>}
+
+              {user?.avatarUrl && (
+                <>
+                  {memberSince && <span aria-hidden="true">&middot;</span>}
+                  <button
+                    type="button"
+                    disabled={removingAvatar || uploadingAvatar}
+                    onClick={handleRemoveAvatar}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[var(--lp-text-muted)] transition-colors hover:text-[var(--lp-danger)] disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>{removingAvatar ? 'Removing...' : 'Remove photo'}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: 3 Compact Streak & Acceptance Cards */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:w-auto lg:min-w-[440px]">
+          <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)]">
+                Current Streak
+              </span>
+              <Flame
+                className="h-4 w-4"
+                style={{
+                  color:
+                    currentStreak > 0
+                      ? 'var(--lp-warning)'
+                      : 'var(--lp-text-muted)',
+                }}
+                aria-hidden="true"
+              />
+            </div>
+            <div className="mt-1.5 font-mono text-[20px] font-semibold tabular-nums text-[var(--lp-text)]">
+              {currentStreak}{' '}
+              <span className="font-sans text-xs font-normal text-[var(--lp-text-muted)]">
+                {currentStreak === 1 ? 'day' : 'days'}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)]">
+                Longest Streak
+              </span>
+              <Trophy
+                className="h-4 w-4 text-[var(--lp-accent)]"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="mt-1.5 font-mono text-[20px] font-semibold tabular-nums text-[var(--lp-text)]">
+              {longestStreak}{' '}
+              <span className="font-sans text-xs font-normal text-[var(--lp-text-muted)]">
+                {longestStreak === 1 ? 'day' : 'days'}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-sans text-[11.5px] font-medium text-[var(--lp-text-secondary)]">
+                Acceptance Rate
+              </span>
+              <CheckCircle2
+                className="h-4 w-4 text-[var(--lp-success)]"
+                aria-hidden="true"
+              />
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="font-mono text-[20px] font-semibold tabular-nums text-[var(--lp-text)]">
+                {acceptanceRate.toFixed(1)}%
+              </span>
+              <span className="font-mono text-[11px] tabular-nums text-[var(--lp-text-muted)]">
+                {acceptedRuns}/{totalRuns}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

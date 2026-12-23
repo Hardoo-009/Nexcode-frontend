@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import {
   ArrowLeft,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   Moon,
   Shield,
   Sun,
+  User,
 } from 'lucide-react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
@@ -85,10 +87,12 @@ export default function AppNavbar({
 }) {
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const menuContainerRef = useRef(null);
 
   const isAdmin = user?.role === 'admin';
   const initials = getInitials(user);
+  const showAvatar = Boolean(user?.avatarUrl) && failedAvatarUrl !== user?.avatarUrl;
   const displayName =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Account';
 
@@ -181,12 +185,21 @@ export default function AppNavbar({
               compact ? 'h-8.5' : 'h-9'
             }`}
           >
-            <span
-              aria-hidden="true"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] text-[11px] font-semibold text-[var(--lp-text,var(--color-text))]"
-            >
-              {initials}
-            </span>
+            {showAvatar ? (
+              <img
+                src={user.avatarUrl}
+                alt=""
+                onError={() => setFailedAvatarUrl(user.avatarUrl)}
+                className="h-6 w-6 shrink-0 rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--lp-border-hover,var(--color-border-hover))] bg-[var(--lp-surface-elevated,var(--color-surface-elevated))] text-[11px] font-semibold text-[var(--lp-text,var(--color-text))]"
+              >
+                {initials}
+              </span>
+            )}
             <span className="hidden max-w-[110px] truncate text-[13.5px] sm:inline">
               {user?.firstName || 'Account'}
             </span>
@@ -217,9 +230,22 @@ export default function AppNavbar({
                 )}
               </div>
 
-              {/* Admin Panel Link */}
-              {isAdmin && (
-                <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
+              {/* Profile & Admin Panel Links */}
+              <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
+                <Link
+                  to="/profile"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                >
+                  <User
+                    className="h-4 w-4 text-[var(--lp-text-secondary,var(--color-text-muted))]"
+                    aria-hidden="true"
+                  />
+                  <span>Profile</span>
+                </Link>
+
+                {isAdmin && (
                   <Link
                     to="/admin"
                     role="menuitem"
@@ -232,8 +258,8 @@ export default function AppNavbar({
                     />
                     <span>Admin Panel</span>
                   </Link>
-                </div>
-              )}
+                )}
+              </div>
 
               {/* Logout Action */}
               <div className="p-1.5">
@@ -242,6 +268,7 @@ export default function AppNavbar({
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
+                    toast.success('Logged out successfully');
                     onLogout();
                   }}
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-[7px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 ease-out hover:bg-[color-mix(in_srgb,var(--lp-danger,var(--color-danger))_10%,transparent)] hover:text-[var(--lp-danger,var(--color-danger))]"
