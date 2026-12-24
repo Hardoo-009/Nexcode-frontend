@@ -3,7 +3,7 @@ import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router';
 import { normalizeTags } from '../../utils/problemFilters';
 import TopicIcon from '../../utils/topicIcons';
-import DifficultyBadge from './DifficultyBadge';
+import DifficultyBadge from '../common/DifficultyBadge';
 
 export default function ProblemTable({
   problems,

@@ -14,7 +14,7 @@ import {
 import AdminConfirmModal from './admin/AdminConfirmModal';
 import AdminShell from './admin/AdminShell';
 import Skeleton from './landing/Skeleton';
-import DifficultyBadge from './problems/DifficultyBadge';
+import DifficultyBadge from './common/DifficultyBadge';
 import axiosClient from '../utils/axiosClient';
 import { normalizeTags } from '../utils/problemTags';
 

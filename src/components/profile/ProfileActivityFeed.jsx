@@ -15,7 +15,7 @@ import {
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 import { normalizeTags } from '../../utils/problemTags';
 import TopicIcon from '../../utils/topicIcons';
-import DifficultyBadge from '../problems/DifficultyBadge';
+import DifficultyBadge from '../common/DifficultyBadge';
 
 function getStatusMeta(status) {
   const normalized = String(status || '').trim().toLowerCase();

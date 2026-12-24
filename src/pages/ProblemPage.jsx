@@ -26,7 +26,7 @@ import ProblemWorkspaceSkeleton from '../components/problem/ProblemWorkspaceSkel
 import ResultPanel from '../components/problem/ResultPanel';
 import SolutionsPanel from '../components/problem/SolutionsPanel';
 import TestcasePanel from '../components/problem/TestcasePanel';
-import DifficultyBadge from '../components/problems/DifficultyBadge';
+import DifficultyBadge from '../components/common/DifficultyBadge';
 import SubmissionHistory from '../components/SubmissionHistory';
 import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';

@@ -2,7 +2,7 @@ import { CheckCircle } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { normalizeTags } from '../../utils/problemFilters';
 import TopicIcon from '../../utils/topicIcons';
-import DifficultyBadge from './DifficultyBadge';
+import DifficultyBadge from '../common/DifficultyBadge';
 
 export default function ProblemCardList({
   problems,
