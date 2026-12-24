@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { motion, MotionConfig } from 'motion/react';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Moon, Sun } from '@phosphor-icons/react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
 import AuthAlgorithmShowcase from './AuthAlgorithmShowcase';
@@ -27,7 +27,7 @@ function AuthThemePill({ theme, toggleTheme }) {
         )}
         <Sun
           size={14}
-          strokeWidth={1.75}
+          weight="duotone"
           aria-hidden="true"
           className={`relative z-10 transition-colors duration-150 ${
             isLight ? 'text-[var(--lp-text)]' : 'text-[var(--lp-text-muted)]'
@@ -44,7 +44,7 @@ function AuthThemePill({ theme, toggleTheme }) {
         )}
         <Moon
           size={14}
-          strokeWidth={1.75}
+          weight="duotone"
           aria-hidden="true"
           className={`relative z-10 transition-colors duration-150 ${
             !isLight ? 'text-[var(--lp-text)]' : 'text-[var(--lp-text-muted)]'
@@ -97,9 +97,14 @@ export default function AuthLayout({
             <Link
               to="/"
               aria-label="Back to Nexcode home"
-              className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
+              className="group inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated)] hover:text-[var(--lp-text)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowLeft
+                size={14}
+                weight="duotone"
+                className="transition-transform duration-150 motion-safe:group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
               <span>Home</span>
             </Link>
           </div>
@@ -108,7 +113,7 @@ export default function AuthLayout({
         </header>
 
         {/* Main Two-Column Auth Shell */}
-        <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1200px] items-center px-5 py-8 sm:px-8 sm:py-12">
+        <main className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1200px] items-center px-5 py-6 sm:px-8 sm:py-8">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -117,13 +122,13 @@ export default function AuthLayout({
           >
             {/* Left Column: Elevated Auth Form Card */}
             <div className="mx-auto w-full max-w-[440px] lg:col-span-6">
-              <div className="auth-card relative overflow-hidden rounded-[16px] p-6 sm:p-8">
+              <div className="auth-card relative overflow-hidden rounded-[16px] p-6 sm:p-7">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-[inherit]"
                   style={{
                     background:
-                      'radial-gradient(320px circle at 92% 4%, var(--lp-glow-sand), transparent 70%)',
+                      'radial-gradient(60% 40% at 50% 0%, var(--lp-glow-sand), transparent)',
                   }}
                 />
                 <div className="relative z-10">{children}</div>

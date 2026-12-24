@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm, useWatch } from 'react-hook-form';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import {
   CircleNotch,
   Eye,
   EyeSlash,
+  LinkSimple,
   ShieldWarning,
   WarningCircle,
   X,
 } from '@phosphor-icons/react';
-import { clearAuthState } from '../../authSlice';
+import { clearAuthState, updateUserProfile } from '../../authSlice';
 import axiosClient from '../../utils/axiosClient';
+import { getOAuthUrl } from '../../utils/oauth';
+import { GitHubMark, GoogleMark } from '../auth/OAuthButtons';
 
 function getPasswordStrength(password) {
   if (!password) return 0;
@@ -27,10 +30,40 @@ function getPasswordStrength(password) {
 const flexPasswordWrapperClass =
   'flex h-10 items-center gap-2 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 transition-colors focus-within:border-[var(--lp-accent)] focus-within:ring-2 focus-within:ring-[var(--lp-accent)]/20';
 
+function ConnectedBadge() {
+  return (
+    <span
+      style={{
+        backgroundColor: 'var(--nx-diff-easy-bg)',
+        borderColor: 'var(--nx-diff-easy-border)',
+        color: 'var(--nx-diff-easy-fg)',
+      }}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-sans text-xs font-medium leading-none whitespace-nowrap"
+    >
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{
+          backgroundColor: 'var(--nx-diff-easy-fg)',
+          boxShadow: '0 0 0 3px var(--nx-diff-easy-halo)',
+        }}
+      />
+      <span>Connected</span>
+    </span>
+  );
+}
+
 export default function SettingsSecurityTab() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
 
+  const providers = Array.isArray(user?.authProviders)
+    ? user.authProviders
+    : ['local'];
+  const hasPassword = user?.hasPassword ?? true;
+
+  const [connectingProvider, setConnectingProvider] = useState(null);
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -76,17 +109,41 @@ export default function SettingsSecurityTab() {
     };
   }, [deleteModalOpen, deletingAccount]);
 
-  const onChangePassword = async (values) => {
-    const toastId = toast.loading('Updating password...');
+  const handleConnectProvider = (provider) => {
+    if (connectingProvider) return;
+    setConnectingProvider(provider);
+    window.location.assign(getOAuthUrl(provider));
+  };
+
+  const onSavePassword = async (values) => {
+    const toastId = toast.loading(
+      hasPassword ? 'Updating password...' : 'Setting password...',
+    );
     try {
-      const { data } = await axiosClient.patch('/user/password', {
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-      });
+      const payload = hasPassword
+        ? {
+            currentPassword: values.currentPassword,
+            newPassword: values.newPassword,
+          }
+        : {
+            newPassword: values.newPassword,
+          };
+
+      const { data } = await axiosClient.patch('/user/password', payload);
+      dispatch(
+        updateUserProfile({
+          hasPassword: data?.hasPassword ?? true,
+          ...(data?.authProviders ? { authProviders: data.authProviders } : {}),
+        }),
+      );
       reset();
-      toast.success(data?.message || 'Password updated successfully', {
-        id: toastId,
-      });
+      toast.success(
+        data?.message ||
+          (hasPassword
+            ? 'Password updated successfully'
+            : 'Password set successfully'),
+        { id: toastId },
+      );
     } catch (err) {
       console.error('Password update error:', err);
       toast.error(
@@ -97,7 +154,7 @@ export default function SettingsSecurityTab() {
   };
 
   const canDeleteAccount =
-    deletePassword.length > 0 &&
+    (!hasPassword || deletePassword.length > 0) &&
     deleteConfirmText.trim() === 'DELETE' &&
     !deletingAccount;
 
@@ -110,7 +167,7 @@ export default function SettingsSecurityTab() {
 
     try {
       await axiosClient.delete('/user/delete', {
-        data: { password: deletePassword },
+        data: hasPassword ? { password: deletePassword } : {},
       });
       setDeleteModalOpen(false);
       dispatch(clearAuthState());
@@ -127,57 +184,145 @@ export default function SettingsSecurityTab() {
     }
   };
 
+  const oauthProviders = [
+    {
+      id: 'google',
+      name: 'Google',
+      subtitle: 'Sign in with your Google account',
+      connected: providers.includes('google'),
+      icon: <GoogleMark className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'github',
+      name: 'GitHub',
+      subtitle: 'Sign in with your GitHub developer account',
+      connected: providers.includes('github'),
+      icon: (
+        <GitHubMark className="h-4 w-4 shrink-0 text-[var(--lp-text)]" />
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-5">
-      {/* Change Password Card */}
+      {/* Connected Accounts Card */}
       <section className="settings-card rounded-[14px] p-5 sm:p-6">
         <h2 className="font-display text-[17px] font-semibold text-[var(--lp-text)]">
-          Change Password
+          Connected Accounts
         </h2>
         <p className="mt-0.5 font-sans text-xs text-[var(--lp-text-secondary)]">
-          Choose a strong password of at least 8 characters.
+          Manage sign-in providers linked to your Nexcode account.
+        </p>
+
+        <div className="mt-4 divide-y divide-[var(--lp-border)] overflow-hidden rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)]">
+          {oauthProviders.map((provider) => (
+            <div
+              key={provider.id}
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)]">
+                  {provider.icon}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-sans text-sm font-medium text-[var(--lp-text)]">
+                    {provider.name}
+                  </div>
+                  <div className="truncate font-sans text-xs text-[var(--lp-text-secondary)]">
+                    {provider.subtitle}
+                  </div>
+                </div>
+              </div>
+
+              {provider.connected ? (
+                <ConnectedBadge />
+              ) : (
+                <button
+                  type="button"
+                  disabled={connectingProvider !== null}
+                  onClick={() => handleConnectProvider(provider.id)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {connectingProvider === provider.id ? (
+                    <CircleNotch
+                      size={13}
+                      weight="bold"
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <LinkSimple
+                      size={13}
+                      weight="duotone"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>Connect</span>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-2.5 font-sans text-[11.5px] text-[var(--lp-text-muted)]">
+          Connecting a provider links automatically when it shares your verified
+          email.
+        </p>
+      </section>
+
+      {/* Set / Change Password Card */}
+      <section className="settings-card rounded-[14px] p-5 sm:p-6">
+        <h2 className="font-display text-[17px] font-semibold text-[var(--lp-text)]">
+          {hasPassword ? 'Change Password' : 'Set a Password'}
+        </h2>
+        <p className="mt-0.5 font-sans text-xs text-[var(--lp-text-secondary)]">
+          {hasPassword
+            ? 'Choose a strong password of at least 8 characters.'
+            : 'Add a password so you can also sign in using your email address.'}
         </p>
 
         <form
-          onSubmit={handleSubmit(onChangePassword)}
+          onSubmit={handleSubmit(onSavePassword)}
           className="mt-5 space-y-4"
         >
-          <div>
-            <label
-              htmlFor="sec-current-password"
-              className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
-            >
-              Current Password
-            </label>
-            <div className={flexPasswordWrapperClass}>
-              <input
-                id="sec-current-password"
-                type={showCurrent ? 'text' : 'password'}
-                autoComplete="current-password"
-                {...register('currentPassword', {
-                  required: 'Current password is required',
-                })}
-                className="w-full min-w-0 bg-transparent font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrent((p) => !p)}
-                aria-label={showCurrent ? 'Hide password' : 'Show password'}
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+          {hasPassword && (
+            <div>
+              <label
+                htmlFor="sec-current-password"
+                className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
               >
-                {showCurrent ? (
-                  <EyeSlash size={16} weight="duotone" aria-hidden="true" />
-                ) : (
-                  <Eye size={16} weight="duotone" aria-hidden="true" />
-                )}
-              </button>
+                Current Password
+              </label>
+              <div className={flexPasswordWrapperClass}>
+                <input
+                  id="sec-current-password"
+                  type={showCurrent ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  {...register('currentPassword', {
+                    required: 'Current password is required',
+                  })}
+                  className="w-full min-w-0 bg-transparent font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrent((p) => !p)}
+                  aria-label={showCurrent ? 'Hide password' : 'Show password'}
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+                >
+                  {showCurrent ? (
+                    <EyeSlash size={16} weight="duotone" aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} weight="duotone" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {errors.currentPassword && (
+                <p className="mt-1 font-sans text-xs text-[var(--lp-danger)]">
+                  {errors.currentPassword.message}
+                </p>
+              )}
             </div>
-            {errors.currentPassword && (
-              <p className="mt-1 font-sans text-xs text-[var(--lp-danger)]">
-                {errors.currentPassword.message}
-              </p>
-            )}
-          </div>
+          )}
 
           <div>
             <label
@@ -290,9 +435,22 @@ export default function SettingsSecurityTab() {
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--lp-cta-bg)] px-4 font-sans text-xs font-semibold text-[var(--lp-cta-fg)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting && (
-                <CircleNotch size={15} weight="bold" className="animate-spin" aria-hidden="true" />
+                <CircleNotch
+                  size={15}
+                  weight="bold"
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
               )}
-              <span>{isSubmitting ? 'Updating...' : 'Update Password'}</span>
+              <span>
+                {isSubmitting
+                  ? hasPassword
+                    ? 'Updating...'
+                    : 'Setting...'
+                  : hasPassword
+                    ? 'Update Password'
+                    : 'Set Password'}
+              </span>
             </button>
           </div>
         </form>
@@ -385,11 +543,23 @@ export default function SettingsSecurityTab() {
                       Delete your account?
                     </h3>
                     <p className="mt-1 font-sans text-xs leading-relaxed text-[var(--lp-text-secondary)]">
-                      Enter your password and type{' '}
-                      <strong className="font-mono text-[var(--lp-text)]">
-                        DELETE
-                      </strong>{' '}
-                      to confirm permanent removal.
+                      {hasPassword ? (
+                        <>
+                          Enter your password and type{' '}
+                          <strong className="font-mono text-[var(--lp-text)]">
+                            DELETE
+                          </strong>{' '}
+                          to confirm permanent removal.
+                        </>
+                      ) : (
+                        <>
+                          Type{' '}
+                          <strong className="font-mono text-[var(--lp-text)]">
+                            DELETE
+                          </strong>{' '}
+                          below to permanently remove your account.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -406,23 +576,25 @@ export default function SettingsSecurityTab() {
               </div>
 
               <form onSubmit={handleDeleteAccount} className="mt-5 space-y-3.5">
-                <div>
-                  <label
-                    htmlFor="del-account-password"
-                    className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
-                  >
-                    Current Password
-                  </label>
-                  <input
-                    id="del-account-password"
-                    type="password"
-                    value={deletePassword}
-                    onChange={(e) => setDeletePassword(e.target.value)}
-                    placeholder="Enter your password"
-                    required
-                    className="w-full rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 py-2 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:border-[var(--lp-danger)] focus:outline-none"
-                  />
-                </div>
+                {hasPassword && (
+                  <div>
+                    <label
+                      htmlFor="del-account-password"
+                      className="mb-1.5 block font-sans text-xs font-medium text-[var(--lp-text-secondary)]"
+                    >
+                      Current Password
+                    </label>
+                    <input
+                      id="del-account-password"
+                      type="password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      className="w-full rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 py-2 font-sans text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:border-[var(--lp-danger)] focus:outline-none"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label

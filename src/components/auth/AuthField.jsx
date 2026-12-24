@@ -33,7 +33,7 @@ export default function AuthField({
         disabled={disabled}
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={describedBy}
-        className={`h-11 w-full rounded-[8px] border bg-[var(--lp-surface-input)] px-3.5 text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] transition-colors duration-150 ease-out focus:border-[var(--lp-accent)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`h-11 w-full rounded-[8px] border bg-[var(--lp-surface-input)] px-3.5 text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] transition-colors duration-150 ease-out focus:border-[var(--lp-accent)] focus:ring-2 focus:ring-[var(--lp-accent)]/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
           error
             ? 'border-[var(--lp-danger)]'
             : 'border-[var(--lp-input-border)] hover:border-[var(--lp-border-hover)]'

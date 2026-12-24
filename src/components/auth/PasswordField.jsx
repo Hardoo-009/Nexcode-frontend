@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 
 export default function PasswordField({
   id,
@@ -26,7 +26,13 @@ export default function PasswordField({
       >
         {label}
       </label>
-      <div className="relative">
+      <div
+        className={`flex h-11 items-center gap-2 rounded-[8px] border bg-[var(--lp-surface-input)] px-3.5 transition-colors duration-150 ease-out focus-within:border-[var(--lp-accent)] focus-within:ring-2 focus-within:ring-[var(--lp-accent)]/20 ${
+          error
+            ? 'border-[var(--lp-danger)]'
+            : 'border-[var(--lp-input-border)] hover:border-[var(--lp-border-hover)]'
+        } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+      >
         <input
           id={id}
           type={showPassword ? 'text' : 'password'}
@@ -35,11 +41,7 @@ export default function PasswordField({
           disabled={disabled}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={describedBy}
-          className={`h-11 w-full rounded-[8px] border bg-[var(--lp-surface-input)] pr-11 pl-3.5 text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] transition-colors duration-150 ease-out focus:border-[var(--lp-accent)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
-            error
-              ? 'border-[var(--lp-danger)]'
-              : 'border-[var(--lp-input-border)] hover:border-[var(--lp-border-hover)]'
-          }`}
+          className="w-full min-w-0 bg-transparent text-sm text-[var(--lp-text)] placeholder:text-[var(--lp-text-muted)] focus:outline-none disabled:cursor-not-allowed"
           {...registerProps}
         />
         <button
@@ -48,12 +50,12 @@ export default function PasswordField({
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
           aria-pressed={showPassword}
-          className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lp-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {showPassword ? (
-            <EyeOff className="h-4 w-4" aria-hidden="true" />
+            <EyeSlash size={16} weight="duotone" aria-hidden="true" />
           ) : (
-            <Eye className="h-4 w-4" aria-hidden="true" />
+            <Eye size={16} weight="duotone" aria-hidden="true" />
           )}
         </button>
       </div>

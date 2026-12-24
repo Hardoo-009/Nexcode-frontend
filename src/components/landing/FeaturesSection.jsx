@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  CheckCircle2,
-  Loader2,
+  ArrowCounterClockwise,
+  CheckCircle,
+  CircleNotch,
   Pause,
   Play,
-  RotateCcw,
-  Sparkles,
-} from 'lucide-react';
+  Sparkle,
+} from '@phosphor-icons/react';
 import Badge from './Badge';
 import Section from './Section';
 import SpotlightCard from './SpotlightCard';
@@ -202,9 +202,9 @@ function SandboxTile() {
           className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-bg)] px-2.5 font-mono text-[11px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)] disabled:opacity-60"
         >
           {isRunning ? (
-            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            <CircleNotch size={13} weight="bold" className="animate-spin" aria-hidden="true" />
           ) : (
-            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <ArrowCounterClockwise size={13} weight="duotone" aria-hidden="true" />
           )}
           <span>{isRunning ? 'Running…' : 'Re-run suite'}</span>
         </button>
@@ -239,13 +239,17 @@ function SandboxTile() {
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   {activeRunning ? (
-                    <Loader2
-                      className="h-4 w-4 shrink-0 animate-spin text-[var(--lp-accent)]"
+                    <CircleNotch
+                      size={16}
+                      weight="bold"
+                      className="shrink-0 animate-spin text-[var(--lp-accent)]"
                       aria-hidden="true"
                     />
                   ) : (
-                    <CheckCircle2
-                      className={`h-4 w-4 shrink-0 transition-colors duration-200 ${
+                    <CheckCircle
+                      size={16}
+                      weight="duotone"
+                      className={`shrink-0 transition-colors duration-200 ${
                         passed
                           ? 'text-[var(--lp-success)]'
                           : 'text-[var(--lp-text-muted)] opacity-45'
@@ -432,7 +436,7 @@ function AiTutorTile() {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--lp-warning)]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <Sparkle size={13} weight="duotone" aria-hidden="true" />
                 <span>Groq AI Tutor · {activeStep.label}</span>
               </span>
               <span className="font-mono text-[10px] text-[var(--lp-text-muted)]">
@@ -536,9 +540,9 @@ function VideoEditorialsTile() {
                 className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--lp-border-hover)] bg-[var(--lp-surface)] text-[var(--lp-text)] transition-colors duration-150 hover:border-[var(--lp-accent)]"
               >
                 {isPlaying ? (
-                  <Pause className="h-3 w-3" aria-hidden="true" />
+                  <Pause size={13} weight="duotone" aria-hidden="true" />
                 ) : (
-                  <Play className="ml-0.5 h-3 w-3 fill-current" aria-hidden="true" />
+                  <Play size={13} weight="duotone" className="ml-0.5" aria-hidden="true" />
                 )}
               </button>
 

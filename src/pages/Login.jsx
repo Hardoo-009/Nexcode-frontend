@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { CircleNotch } from '@phosphor-icons/react';
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { NavLink, useNavigate } from 'react-router';
+import { NavLink, useNavigate, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import { clearAuthError, loginUser } from '../authSlice';
 import AuthErrorBanner from '../components/auth/AuthErrorBanner';
 import AuthField from '../components/auth/AuthField';
 import AuthLayout from '../components/auth/AuthLayout';
+import OAuthButtons from '../components/auth/OAuthButtons';
 import PasswordField from '../components/auth/PasswordField';
 import Button from '../components/landing/Button';
 
@@ -24,6 +26,8 @@ const loginSchema = z.object({
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const handledOAuthErrorRef = useRef(false);
   const { isAuthenticated, loading, error } = useSelector(
     (state) => state.auth,
   );
@@ -36,6 +40,17 @@ function Login() {
   useEffect(() => {
     dispatch(clearAuthError());
   }, [dispatch]);
+
+  useEffect(() => {
+    const oauthError = searchParams.get('oauthError');
+    if (oauthError && !handledOAuthErrorRef.current) {
+      handledOAuthErrorRef.current = true;
+      toast.error(oauthError);
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('oauthError');
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -58,13 +73,15 @@ function Login() {
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-accent)]">
           Account Access
         </p>
-        <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--lp-text)] md:text-[32px]">
+        <h1 className="mt-1.5 font-display text-2xl font-semibold leading-[1.15] tracking-tight text-[var(--lp-text)] sm:text-[26px]">
           Log in to Nexcode
         </h1>
-        <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--lp-text-muted)]">
-          Enter your email and password to pick up where you left off.
+        <p className="mt-1.5 text-[14px] leading-[1.5] text-[var(--lp-text-muted)]">
+          Sign in to pick up where you left off.
         </p>
       </div>
+
+      <OAuthButtons disabled={loading} />
 
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -72,7 +89,7 @@ function Login() {
           if (error) dispatch(clearAuthError());
         }}
         noValidate
-        className="mt-7 space-y-5"
+        className="space-y-3.5"
       >
         <AuthErrorBanner
           error={error}
@@ -108,11 +125,11 @@ function Login() {
             size="lg"
             disabled={loading}
             aria-busy={loading}
-            className="w-full"
+            className="h-11 w-full rounded-[10px] bg-[#d4c5a3] font-semibold text-[#191715] hover:bg-[#e2d6ba] [[data-nexcode-theme='light']_&]:bg-[#0f172a] [[data-nexcode-theme='light']_&]:text-white [[data-nexcode-theme='light']_&]:hover:bg-[#1e293b]"
           >
             {loading ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <CircleNotch size={15} weight="bold" className="animate-spin" aria-hidden="true" />
                 <span>Logging in...</span>
               </>
             ) : (
@@ -122,7 +139,7 @@ function Login() {
         </div>
       </form>
 
-      <p className="mt-6 text-center text-sm text-[var(--lp-text-muted)]">
+      <p className="mt-4 text-center text-sm text-[var(--lp-text-muted)]">
         New to Nexcode?{' '}
         <NavLink
           to="/signup"

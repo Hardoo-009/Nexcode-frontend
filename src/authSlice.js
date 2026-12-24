@@ -80,8 +80,11 @@ const authSlice = createSlice({
       }
     },
     updateUserProfile: (state, action) => {
-      if (state.user && action.payload) {
-        state.user = { ...state.user, ...action.payload };
+      if (state.user && action.payload && typeof action.payload === 'object') {
+        const definedEntries = Object.fromEntries(
+          Object.entries(action.payload).filter(([, val]) => val !== undefined),
+        );
+        state.user = { ...state.user, ...definedEntries };
       }
     },
     clearAuthState: (state) => {

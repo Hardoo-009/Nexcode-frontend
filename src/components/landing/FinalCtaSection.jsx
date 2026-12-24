@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@phosphor-icons/react';
 import Button from './Button';
 import Container from './Container';
 
@@ -52,7 +52,7 @@ export default function FinalCtaSection({ isAuthenticated }) {
                   className="w-full sm:w-auto"
                 >
                   <span>Open problem list</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight size={16} weight="duotone" aria-hidden="true" />
                 </Button>
               ) : (
                 <>
@@ -63,7 +63,7 @@ export default function FinalCtaSection({ isAuthenticated }) {
                     className="w-full sm:w-auto"
                   >
                     <span>Start practicing</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight size={16} weight="duotone" aria-hidden="true" />
                   </Button>
                   <Button
                     to="/login"

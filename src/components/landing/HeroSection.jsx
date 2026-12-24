@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@phosphor-icons/react';
 import Button from './Button';
 import Container from './Container';
 import HeroWorkspaceStage from './HeroWorkspaceStage';
@@ -66,7 +66,7 @@ export default function HeroSection({ isAuthenticated }) {
               className="w-full sm:w-auto"
             >
               <span>{primaryLabel}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight size={16} weight="duotone" aria-hidden="true" />
             </Button>
             <Button
               href="#workspace"

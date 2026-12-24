@@ -7,7 +7,7 @@ import {
   useScroll,
   useSpring,
 } from 'motion/react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { List, Moon, Sun, X } from '@phosphor-icons/react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
 import Button from './Button';
@@ -44,7 +44,7 @@ function ThemePillSwitch({ theme, toggleTheme, idPrefix }) {
         )}
         <Sun
           size={14}
-          strokeWidth={1.75}
+          weight="duotone"
           aria-hidden="true"
           className={`relative z-10 transition-colors duration-150 ${
             isLight
@@ -63,7 +63,7 @@ function ThemePillSwitch({ theme, toggleTheme, idPrefix }) {
         )}
         <Moon
           size={14}
-          strokeWidth={1.75}
+          weight="duotone"
           aria-hidden="true"
           className={`relative z-10 transition-colors duration-150 ${
             !isLight
@@ -219,9 +219,9 @@ export default function LandingNavbar({ isAuthenticated, isCheckingAuth }) {
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X size={16} weight="bold" aria-hidden="true" />
             ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
+              <List size={16} weight="duotone" aria-hidden="true" />
             )}
           </button>
         </div>

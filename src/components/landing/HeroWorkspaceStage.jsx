@@ -8,15 +8,15 @@ import {
   useTransform,
 } from 'motion/react';
 import {
-  AlertCircle,
+  ArrowCounterClockwise,
   ArrowRight,
-  CheckCircle2,
+  CheckCircle,
+  CircleNotch,
   Info,
-  Loader2,
   Play,
-  RotateCcw,
-  Sparkles,
-} from 'lucide-react';
+  Sparkle,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import {
   DEMO_LANGUAGES,
   DEMO_LANGUAGE_OPTIONS,
@@ -424,9 +424,9 @@ export default function HeroWorkspaceStage() {
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--lp-cta-bg)] px-3 text-xs font-medium text-[var(--lp-cta-fg)] shadow-[var(--lp-cta-shadow)] transition-shadow duration-150 hover:shadow-[var(--lp-cta-shadow-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {runState === 'running' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <CircleNotch size={14} weight="bold" className="animate-spin" aria-hidden="true" />
               ) : (
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <Play size={14} weight="duotone" aria-hidden="true" />
               )}
               <span>{runState === 'running' ? 'Running' : 'Run'}</span>
             </button>
@@ -438,7 +438,7 @@ export default function HeroWorkspaceStage() {
               title="Reset code and state"
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface)] text-[var(--lp-text-muted)] transition-colors duration-150 hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -479,8 +479,10 @@ export default function HeroWorkspaceStage() {
                     >
                       <span className="inline-flex items-center gap-1.5">
                         {tab.id === 'tutor' && (
-                          <Sparkles
-                            className="h-3.5 w-3.5 text-[var(--lp-warning)]"
+                          <Sparkle
+                            size={14}
+                            weight="duotone"
+                            className="text-[var(--lp-warning)]"
                             aria-hidden="true"
                           />
                         )}
@@ -542,8 +544,10 @@ export default function HeroWorkspaceStage() {
                           onClick={openTutorWithHint}
                           className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--lp-text)] transition-colors duration-150 hover:border-[var(--lp-border-hover)]"
                         >
-                          <Sparkles
-                            className="h-3.5 w-3.5 text-[var(--lp-warning)]"
+                          <Sparkle
+                            size={14}
+                            weight="duotone"
+                            className="text-[var(--lp-warning)]"
                             aria-hidden="true"
                           />
                           <span>Ask AI Tutor</span>
@@ -578,8 +582,10 @@ export default function HeroWorkspaceStage() {
                         }}
                       >
                         <div className="flex items-center gap-2 text-xs font-semibold text-[var(--lp-warning)]">
-                          <Sparkles
-                            className="h-3.5 w-3.5 shrink-0"
+                          <Sparkle
+                            size={14}
+                            weight="duotone"
+                            className="shrink-0"
                             aria-hidden="true"
                           />
                           <span>{currentLang.aiHintTitle}</span>
@@ -757,8 +763,10 @@ export default function HeroWorkspaceStage() {
                 <div className="flex items-center gap-2">
                   {runState === 'running' ? (
                     <>
-                      <Loader2
-                        className="h-4 w-4 animate-spin text-[var(--lp-accent)]"
+                      <CircleNotch
+                        size={16}
+                        weight="bold"
+                        className="animate-spin text-[var(--lp-accent)]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-medium text-[var(--lp-accent)]">
@@ -767,8 +775,10 @@ export default function HeroWorkspaceStage() {
                     </>
                   ) : runState === 'accepted' ? (
                     <>
-                      <CheckCircle2
-                        className="h-4 w-4 text-[var(--lp-success)]"
+                      <CheckCircle
+                        size={16}
+                        weight="duotone"
+                        className="text-[var(--lp-success)]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-semibold text-[var(--lp-success)]">
@@ -778,8 +788,10 @@ export default function HeroWorkspaceStage() {
                     </>
                   ) : runState === 'wrong_answer' ? (
                     <>
-                      <AlertCircle
-                        className="h-4 w-4 text-[var(--lp-danger)]"
+                      <WarningCircle
+                        size={16}
+                        weight="duotone"
+                        className="text-[var(--lp-danger)]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-semibold text-[var(--lp-danger)]">
@@ -788,8 +800,10 @@ export default function HeroWorkspaceStage() {
                     </>
                   ) : runState === 'compile_error' ? (
                     <>
-                      <AlertCircle
-                        className="h-4 w-4 text-[var(--lp-danger)]"
+                      <WarningCircle
+                        size={16}
+                        weight="duotone"
+                        className="text-[var(--lp-danger)]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-semibold text-[var(--lp-danger)]">
@@ -799,7 +813,9 @@ export default function HeroWorkspaceStage() {
                   ) : runState === 'custom_code' ? (
                     <>
                       <Info
-                        className="h-4 w-4 text-[var(--lp-accent)]"
+                        size={16}
+                        weight="duotone"
+                        className="text-[var(--lp-accent)]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-xs font-medium text-[var(--lp-text)]">
@@ -844,7 +860,7 @@ export default function HeroWorkspaceStage() {
                     }}
                   >
                     <span>Ask AI Tutor to debug</span>
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    <ArrowRight size={12} weight="bold" aria-hidden="true" />
                   </button>
                 )}
 
@@ -854,7 +870,7 @@ export default function HeroWorkspaceStage() {
                     onClick={handleReset}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--lp-border)] bg-[var(--lp-bg)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--lp-text)] hover:border-[var(--lp-border-hover)]"
                   >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <ArrowCounterClockwise size={12} weight="duotone" aria-hidden="true" />
                     <span>Reset code</span>
                   </button>
                 )}

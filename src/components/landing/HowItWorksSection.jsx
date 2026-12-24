@@ -6,16 +6,16 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import {
-  AlertCircle,
-  CheckCircle2,
-  Code2,
-  Filter,
-  Loader2,
+  CheckCircle,
+  CircleNotch,
+  Code,
+  Funnel,
   Pause,
   Play,
-  Sparkles,
-  Terminal,
-} from 'lucide-react';
+  Sparkle,
+  TerminalWindow,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import Badge from './Badge';
 import Section from './Section';
 
@@ -25,7 +25,7 @@ const PHASES = [
   {
     id: 'step-1',
     num: '01',
-    icon: Filter,
+    icon: Funnel,
     title: 'Filter by pattern and difficulty',
     summary:
       'Narrow the problem bank by topic tag, difficulty level, or solved status so every session targets a concrete weak spot.',
@@ -34,7 +34,7 @@ const PHASES = [
   {
     id: 'step-2',
     num: '02',
-    icon: Code2,
+    icon: Code,
     title: 'Write and execute in Judge0 CE',
     summary:
       'Code in the Monaco editor using C++17, Java, or JavaScript. Run sample cases locally, then submit against hidden test suites.',
@@ -43,7 +43,7 @@ const PHASES = [
   {
     id: 'step-3',
     num: '03',
-    icon: Sparkles,
+    icon: Sparkle,
     title: 'Debug with AI and review history',
     summary:
       'Ask the Groq AI Tutor for a Socratic nudge on your exact code, watch chaptered video editorials, and compare past submissions.',
@@ -166,8 +166,10 @@ function FilterPreview({ onFilterInteract, prefersReduced }) {
                 className="flex items-center justify-between gap-3 rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-bg)] px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <CheckCircle2
-                    className={`h-3.5 w-3.5 shrink-0 ${
+                  <CheckCircle
+                    size={15}
+                    weight="duotone"
+                    className={`shrink-0 ${
                       prob.solved
                         ? 'text-[var(--lp-success)]'
                         : 'text-[var(--lp-text-muted)] opacity-35'
@@ -233,8 +235,10 @@ function ExecutePreview({ prefersReduced }) {
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--lp-border)] pb-3">
           <div className="flex items-center gap-2">
-            <Terminal
-              className="h-4 w-4 text-[var(--lp-accent)]"
+            <TerminalWindow
+              size={16}
+              weight="duotone"
+              className="text-[var(--lp-accent)]"
               aria-hidden="true"
             />
             <span className="font-mono text-xs font-medium text-[var(--lp-text)]">
@@ -248,7 +252,7 @@ function ExecutePreview({ prefersReduced }) {
             <Badge variant="success">Accepted</Badge>
           ) : (
             <Badge variant="neutral">
-              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+              <CircleNotch size={12} weight="bold" className="animate-spin" aria-hidden="true" />
               <span>Running in Judge0 CE...</span>
             </Badge>
           )}
@@ -302,13 +306,17 @@ function ExecutePreview({ prefersReduced }) {
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   {passed ? (
-                    <CheckCircle2
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--lp-success)]"
+                    <CheckCircle
+                      size={15}
+                      weight="duotone"
+                      className="shrink-0 text-[var(--lp-success)]"
                       aria-hidden="true"
                     />
                   ) : running ? (
-                    <Loader2
-                      className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--lp-accent)]"
+                    <CircleNotch
+                      size={15}
+                      weight="bold"
+                      className="shrink-0 animate-spin text-[var(--lp-accent)]"
                       aria-hidden="true"
                     />
                   ) : (
@@ -355,8 +363,10 @@ function DebugPreview({ prefersReduced }) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--lp-border)] pb-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--lp-text)]">
-            <Sparkles
-              className="h-3.5 w-3.5 text-[var(--lp-warning)]"
+            <Sparkle
+              size={15}
+              weight="duotone"
+              className="text-[var(--lp-warning)]"
               aria-hidden="true"
             />
             <span>Groq AI Tutor + History</span>
@@ -444,8 +454,10 @@ function DebugPreview({ prefersReduced }) {
         <div className="space-y-1.5 font-mono text-xs">
           <div className="flex items-center justify-between gap-2 text-[var(--lp-text-secondary)]">
             <span className="inline-flex items-center gap-1.5">
-              <AlertCircle
-                className="h-3.5 w-3.5 text-[var(--lp-danger)]"
+              <WarningCircle
+                size={15}
+                weight="duotone"
+                className="text-[var(--lp-danger)]"
                 aria-hidden="true"
               />
               <span>Attempt #1</span>
@@ -454,8 +466,10 @@ function DebugPreview({ prefersReduced }) {
           </div>
           <div className="flex items-center justify-between gap-2 text-[var(--lp-text)]">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <CheckCircle2
-                className="h-3.5 w-3.5 text-[var(--lp-success)]"
+              <CheckCircle
+                size={15}
+                weight="duotone"
+                className="text-[var(--lp-success)]"
                 aria-hidden="true"
               />
               <span>Attempt #2</span>
@@ -547,17 +561,17 @@ export default function HowItWorksSection() {
               >
                 {userLockedPause ? (
                   <>
-                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                    <Play size={12} weight="duotone" aria-hidden="true" />
                     <span>Paused · Resume</span>
                   </>
                 ) : isHovered || hasFocusWithin ? (
                   <>
-                    <Pause className="h-3 w-3" aria-hidden="true" />
+                    <Pause size={12} weight="duotone" aria-hidden="true" />
                     <span>Paused</span>
                   </>
                 ) : (
                   <>
-                    <Pause className="h-3 w-3" aria-hidden="true" />
+                    <Pause size={12} weight="duotone" aria-hidden="true" />
                     <span>Auto-playing</span>
                   </>
                 )}

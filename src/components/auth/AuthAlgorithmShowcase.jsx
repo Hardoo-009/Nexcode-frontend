@@ -496,7 +496,7 @@ export default function AuthAlgorithmShowcase({
 
       <p className="mt-3 font-mono text-[11px] text-[var(--lp-text-muted)]">
         Arrays &middot; DP &middot; Graphs &middot; Linked Lists
-        &nbsp;&middot;&nbsp; Cookie-based JWT session
+        &nbsp;&middot;&nbsp; OAuth &amp; JWT
       </p>
     </div>
   );

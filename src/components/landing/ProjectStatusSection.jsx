@@ -1,48 +1,48 @@
 import {
-  ArrowLeftRight,
+  ArrowsLeftRight,
   Binary,
-  BotMessageSquare,
-  Braces,
+  BracketsCurly,
   Cloud,
-  Code2,
+  Code,
   Cpu,
   Database,
+  FlowArrow,
   GitBranch,
   GitFork,
+  Graph,
   Hash,
-  KeyRound,
-  Layers,
-  Link2,
-  Network,
+  Key,
+  LinkSimple,
+  Robot,
   SlidersHorizontal,
-  Terminal,
-  Workflow,
-} from 'lucide-react';
+  Stack,
+  TerminalWindow,
+} from '@phosphor-icons/react';
 import Container from './Container';
 
 const DSA_TOPICS = [
-  { label: 'Arrays & Hashing', icon: Layers },
+  { label: 'Arrays & Hashing', icon: Stack },
   { label: 'Dynamic Programming', icon: GitBranch },
-  { label: 'Graphs & BFS/DFS', icon: Network },
-  { label: 'Linked Lists', icon: Link2 },
+  { label: 'Graphs & BFS/DFS', icon: Graph },
+  { label: 'Linked Lists', icon: LinkSimple },
   { label: 'Hash Maps', icon: Hash },
-  { label: 'Two Pointers', icon: ArrowLeftRight },
+  { label: 'Two Pointers', icon: ArrowsLeftRight },
   { label: 'Binary Search', icon: Binary },
   { label: 'Trees & Tries', icon: GitFork },
   { label: 'Sliding Window', icon: SlidersHorizontal },
-  { label: 'Backtracking', icon: Workflow },
+  { label: 'Backtracking', icon: FlowArrow },
 ];
 
 const ENGINE_PRIMITIVES = [
-  { label: 'Judge0 CE', icon: Terminal },
-  { label: 'C++17', icon: Code2 },
-  { label: 'Java', icon: Braces },
+  { label: 'Judge0 CE', icon: TerminalWindow },
+  { label: 'C++17', icon: Code },
+  { label: 'Java', icon: BracketsCurly },
   { label: 'Node.js', icon: Cpu },
-  { label: 'Groq LPU', icon: BotMessageSquare },
+  { label: 'Groq LPU', icon: Robot },
   { label: 'Cloudinary', icon: Cloud },
-  { label: 'Monaco Editor', icon: Code2 },
+  { label: 'Monaco Editor', icon: Code },
   { label: 'MongoDB', icon: Database },
-  { label: 'JWT Auth', icon: KeyRound },
+  { label: 'JWT Auth', icon: Key },
 ];
 
 function MarqueePill({ label, icon: Icon, accent = false }) {
@@ -56,7 +56,7 @@ function MarqueePill({ label, icon: Icon, accent = false }) {
     >
       <Icon
         size={14}
-        strokeWidth={1.8}
+        weight="duotone"
         aria-hidden="true"
         className={
           accent ? 'text-[var(--lp-accent)]' : 'text-[var(--lp-success)]'
@@ -77,11 +77,11 @@ export default function ProjectStatusSection() {
       <Container>
         <div className="mb-8 flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
           <div className="flex items-center gap-2 font-mono text-xs font-medium text-[var(--lp-text-muted)]">
-            <Layers className="h-4 w-4 text-[var(--lp-accent)]" aria-hidden="true" />
+            <Stack size={16} weight="duotone" className="text-[var(--lp-accent)]" aria-hidden="true" />
             <span>Core DSA tracks &amp; execution stack</span>
           </div>
           <div className="flex items-center gap-2 font-mono text-xs text-[var(--lp-text-muted)]">
-            <Cpu className="h-4 w-4 text-[var(--lp-accent)]" aria-hidden="true" />
+            <Cpu size={16} weight="duotone" className="text-[var(--lp-accent)]" aria-hidden="true" />
             <span>Built for speed, clarity, and real test coverage</span>
           </div>
         </div>

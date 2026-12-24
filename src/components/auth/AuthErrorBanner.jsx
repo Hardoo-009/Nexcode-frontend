@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle } from 'lucide-react';
+import { WarningCircle } from '@phosphor-icons/react';
 
 const NETWORK_ERROR_FRIENDLY =
   'Cannot reach Nexcode servers right now. Check your connection and try again.';
@@ -44,8 +44,10 @@ export default function AuthErrorBanner({ error, fallbackMessage }) {
               color: 'var(--lp-danger)',
             }}
           >
-            <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0"
+            <WarningCircle
+              size={16}
+              weight="duotone"
+              className="mt-0.5 shrink-0"
               aria-hidden="true"
             />
             <span>{message}</span>

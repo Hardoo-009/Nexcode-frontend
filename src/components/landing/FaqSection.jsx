@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Plus } from 'lucide-react';
+import { Plus } from '@phosphor-icons/react';
 import { FAQ_ITEMS } from '../../data/landingFaqData';
 import Section from './Section';
 
@@ -39,8 +39,10 @@ export default function FaqSection() {
                   {item.question}
                 </span>
                 <Plus
+                  size={16}
+                  weight="duotone"
                   aria-hidden="true"
-                  className={`h-4 w-4 shrink-0 text-[var(--lp-text-muted)] transition-transform duration-200 ease-out ${
+                  className={`shrink-0 text-[var(--lp-text-muted)] transition-transform duration-200 ease-out ${
                     isOpen ? 'rotate-45 text-[var(--lp-accent)]' : 'rotate-0'
                   }`}
                 />
