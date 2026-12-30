@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { ShieldCheck, SlidersHorizontal, User } from '@phosphor-icons/react';
+import { Bell, ShieldCheck, SlidersHorizontal, User } from '@phosphor-icons/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
 import Container from '../components/landing/Container';
 import SettingsEditorTab from '../components/settings/SettingsEditorTab';
+import SettingsNotificationsTab from '../components/settings/SettingsNotificationsTab';
 import SettingsProfileTab from '../components/settings/SettingsProfileTab';
 import SettingsSecurityTab from '../components/settings/SettingsSecurityTab';
 import useTheme from '../hooks/useTheme';
@@ -14,6 +15,7 @@ import '../components/settings/settingsTheme.css';
 const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'editor', label: 'Editor & Appearance', icon: SlidersHorizontal },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ];
 
@@ -106,6 +108,7 @@ export default function SettingsPage() {
             <div className="w-full min-w-0 flex-1 space-y-6 lg:max-w-2xl">
               {activeTab === 'profile' && <SettingsProfileTab user={user} />}
               {activeTab === 'editor' && <SettingsEditorTab />}
+              {activeTab === 'notifications' && <SettingsNotificationsTab />}
               {activeTab === 'security' && <SettingsSecurityTab />}
             </div>
           </div>

@@ -23,6 +23,7 @@ import AdminUpdateEdit from './components/AdminUpdateEdit';
 import AdminUpdateList from './components/AdminUpdateList';
 import AdminVideo from './components/AdminVideo';
 import AdminUpload from './components/AdminUpload';
+import AdminManageAdmins from './pages/AdminManageAdmins';
 function App() {
   const dispatch = useDispatch();
   const location = useLocation();
@@ -168,6 +169,16 @@ function App() {
           element={
             isAuthenticated && user?.role === 'admin' ? (
               <AdminUpload />
+            ) : (
+              <Navigate to="/" />
+            )
+          }
+        />
+        <Route
+          path="/admin/admins"
+          element={
+            isAuthenticated && user?.role === 'admin' ? (
+              <AdminManageAdmins />
             ) : (
               <Navigate to="/" />
             )

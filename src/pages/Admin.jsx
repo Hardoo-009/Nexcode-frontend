@@ -6,6 +6,7 @@ import {
   PencilSimple,
   PlusCircle,
   Trash,
+  UsersThree,
   VideoCamera,
 } from '@phosphor-icons/react';
 import AdminShell from '../components/admin/AdminShell';
@@ -47,6 +48,15 @@ const ADMIN_OPTIONS = [
     icon: VideoCamera,
     colorVar: 'var(--lp-accent)',
     route: '/admin/video',
+  },
+  {
+    id: 'admins',
+    title: 'Manage Admins',
+    description:
+      'Create verified administrator accounts and review who has full platform access.',
+    icon: UsersThree,
+    colorVar: 'var(--lp-accent)',
+    route: '/admin/admins',
   },
 ];
 

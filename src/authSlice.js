@@ -115,6 +115,12 @@ const authSlice = createSlice({
         state.user.avatarUrl = action.payload || null;
       }
     },
+    setUser: (state, action) => {
+      if (action.payload && typeof action.payload === 'object') {
+        state.user = action.payload;
+        state.isAuthenticated = true;
+      }
+    },
     updateUserProfile: (state, action) => {
       if (state.user && action.payload && typeof action.payload === 'object') {
         const definedEntries = Object.fromEntries(
@@ -242,6 +248,7 @@ export const {
   clearAuthError,
   updateUserAvatar,
   updateUserProfile,
+  setUser,
   clearAuthState,
 } = authSlice.actions;
 
