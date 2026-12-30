@@ -66,8 +66,22 @@ function Signup() {
     }
   }, [isAuthenticated, navigate]);
 
-  const onSubmit = (data) => {
-    dispatch(registerUser(data));
+  const onSubmit = async (data) => {
+    const action = await dispatch(registerUser(data));
+    if (registerUser.fulfilled.match(action) && action.payload?.requiresVerification) {
+      const targetEmail = action.payload.emailId || data.emailId;
+      try {
+        sessionStorage.setItem('nexcode_pending_verify_email', targetEmail);
+      } catch {
+        // Ignore storage errors
+      }
+      toast.success(
+        action.payload.message || 'Verification code sent to your inbox.',
+      );
+      navigate('/verify-email', {
+        state: { emailId: targetEmail, justSent: true },
+      });
+    }
   };
 
   return (

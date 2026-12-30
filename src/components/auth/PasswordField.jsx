@@ -5,6 +5,7 @@ import { Eye, EyeSlash } from '@phosphor-icons/react';
 export default function PasswordField({
   id,
   label,
+  labelRight,
   placeholder,
   autoComplete,
   error,
@@ -20,12 +21,15 @@ export default function PasswordField({
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="mb-1.5 block text-[13.5px] font-medium text-[var(--lp-text)]"
-      >
-        {label}
-      </label>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="block text-[13.5px] font-medium text-[var(--lp-text)]"
+        >
+          {label}
+        </label>
+        {labelRight}
+      </div>
       <div
         className={`flex h-11 items-center gap-2 rounded-[8px] border bg-[var(--lp-surface-input)] px-3.5 transition-colors duration-150 ease-out focus-within:border-[var(--lp-accent)] focus-within:ring-2 focus-within:ring-[var(--lp-accent)]/20 ${
           error

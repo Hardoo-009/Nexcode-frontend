@@ -341,6 +341,9 @@ function PointerFlipCanvas({ step, prefersReduced }) {
   );
 }
 
+const resolveMode = (candidate) =>
+  MODES.some((m) => m.id === candidate) ? candidate : MODES[0].id;
+
 export default function AuthAlgorithmShowcase({
   defaultMode = 'bfs',
   eyebrow,
@@ -348,7 +351,7 @@ export default function AuthAlgorithmShowcase({
   subtitle,
 }) {
   const prefersReduced = useReducedMotion();
-  const [mode, setMode] = useState(defaultMode);
+  const [mode, setMode] = useState(() => resolveMode(defaultMode));
   const [step, setStep] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 

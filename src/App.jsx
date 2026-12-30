@@ -3,6 +3,9 @@ import { Toaster } from 'sonner';
 import useTheme from './hooks/useTheme';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import VerifyEmail from './pages/VerifyEmail';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Homepage from './pages/Homepage';
 import LandingPage from './pages/LandingPage';
 import { useDispatch, useSelector } from 'react-redux';
@@ -87,6 +90,18 @@ function App() {
         <Route
           path="/signup"
           element={isAuthenticated ? <Navigate to="/problems" /> : <Signup></Signup>}
+        ></Route>
+        <Route
+          path="/verify-email"
+          element={isAuthenticated ? <Navigate to="/problems" /> : <VerifyEmail />}
+        ></Route>
+        <Route
+          path="/forgot-password"
+          element={isAuthenticated ? <Navigate to="/problems" /> : <ForgotPassword />}
+        ></Route>
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
         ></Route>
         <Route
           path="/admin"

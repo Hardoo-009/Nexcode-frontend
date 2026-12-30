@@ -58,8 +58,25 @@ function Login() {
     }
   }, [isAuthenticated, navigate]);
 
-  const onSubmit = (data) => {
-    dispatch(loginUser(data));
+  const onSubmit = async (data) => {
+    const action = await dispatch(loginUser(data));
+    if (
+      loginUser.rejected.match(action) &&
+      action.payload?.requiresVerification
+    ) {
+      const targetEmail = action.payload.emailId || data.emailId;
+      try {
+        sessionStorage.setItem('nexcode_pending_verify_email', targetEmail);
+      } catch {
+        // Ignore storage errors
+      }
+      toast.info(
+        action.payload.message || 'Please verify your email to continue.',
+      );
+      navigate('/verify-email', {
+        state: { emailId: targetEmail, justSent: true },
+      });
+    }
   };
 
   return (
@@ -111,6 +128,14 @@ function Login() {
         <PasswordField
           id="login-password"
           label="Password"
+          labelRight={
+            <NavLink
+              to="/forgot-password"
+              className="text-xs font-medium text-[var(--lp-accent)] underline-offset-4 transition-opacity duration-150 ease-out hover:underline"
+            >
+              Forgot password?
+            </NavLink>
+          }
           placeholder="Enter your password"
           autoComplete="current-password"
           disabled={loading}
