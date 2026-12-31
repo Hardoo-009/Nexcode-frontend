@@ -17,7 +17,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from '@phosphor-icons/react';
-import axiosClient from '../utils/axiosClient';
+import axiosClient, { formatRetryCountdown } from '../utils/axiosClient';
 import ChatMessage from './ai/ChatMessage';
 import TypingIndicator from './ai/TypingIndicator';
 
@@ -205,12 +205,26 @@ function ChatAi({ problem, code, language, onApplyCode }) {
       });
       if (!response.ok) {
         let errorText = 'Something went wrong. Please try again.';
+        let retryAfter = Number(response.headers.get('retry-after')) || null;
 
         try {
           const errorData = await response.json();
           errorText = errorData.message || errorText;
+          if (errorData.retryAfter) {
+            retryAfter = Number(errorData.retryAfter) || retryAfter;
+          }
         } catch {
           // Response wasn't valid JSON
+        }
+
+        if (response.status === 429) {
+          const hint = formatRetryCountdown(retryAfter);
+          const friendlyMsg = `${errorText} ${hint}`;
+          toast.warning(friendlyMsg, {
+            id: 'nexcode-rate-limit',
+            duration: 5000,
+          });
+          throw new Error(friendlyMsg);
         }
 
         throw new Error(`Server error (${response.status}): ${errorText}`);

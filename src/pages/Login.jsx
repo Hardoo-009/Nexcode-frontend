@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleNotch } from '@phosphor-icons/react';
+import { CircleNotch, Clock } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,6 +27,7 @@ function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isSessionExpired = searchParams.get('reason') === 'expired';
   const handledOAuthErrorRef = useRef(false);
   const { isAuthenticated, loading, error } = useSelector(
     (state) => state.auth,
@@ -54,7 +55,22 @@ function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/problems');
+      let target = '/problems';
+      try {
+        const saved = sessionStorage.getItem('nexcode_post_login_redirect');
+        if (
+          saved &&
+          saved.startsWith('/') &&
+          !saved.startsWith('/login') &&
+          !saved.startsWith('/signup')
+        ) {
+          target = saved;
+        }
+        sessionStorage.removeItem('nexcode_post_login_redirect');
+      } catch {
+        // Ignore storage errors
+      }
+      navigate(target, { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
@@ -99,6 +115,24 @@ function Login() {
       </div>
 
       <OAuthButtons disabled={loading} />
+
+      {isSessionExpired && (
+        <div
+          role="status"
+          className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--lp-text-secondary)]"
+        >
+          <Clock
+            size={16}
+            weight="duotone"
+            className="mt-0.5 shrink-0 text-[var(--lp-accent)]"
+            aria-hidden="true"
+          />
+          <span>
+            Your session expired for security. Sign in again to continue where
+            you left off.
+          </span>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit(onSubmit)}

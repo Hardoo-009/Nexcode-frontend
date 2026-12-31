@@ -15,7 +15,7 @@ import {
   TerminalWindow,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router';
 import { logoutUser } from '../authSlice';
@@ -30,7 +30,7 @@ import DifficultyBadge from '../components/common/DifficultyBadge';
 import SubmissionHistory from '../components/SubmissionHistory';
 import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';
-import axiosClient from '../utils/axiosClient';
+import axiosClient, { formatRetryCountdown } from '../utils/axiosClient';
 import TopicIcon from '../utils/topicIcons';
 import '../components/problem/workspaceTheme.css';
 
@@ -108,6 +108,7 @@ const ProblemPage = () => {
   const [mobilePane, setMobilePane] = useState('problem');
   const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0);
   const editorRef = useRef(null);
+  const editorWrapperRef = useRef(null);
   const selectedLanguageRef = useRef(selectedLanguage);
   let { problemId } = useParams();
 
@@ -170,14 +171,56 @@ const ProblemPage = () => {
     }
   }, [selectedLanguage, problem]);
 
-  // Re-layout Monaco when switching back to the Code tab or mobile Code pane
+  const relayoutEditor = useCallback(() => {
+    const wrapper = editorWrapperRef.current;
+    const editor = editorRef.current;
+    if (!wrapper || !editor) return;
+    const { width, height } = wrapper.getBoundingClientRect();
+    if (width > 20 && height > 20) {
+      editor.layout({
+        width: Math.floor(width),
+        height: Math.floor(height),
+      });
+    }
+  }, []);
+
+  // Re-layout Monaco with explicit pixel dimensions when tabs/panes change
   useEffect(() => {
     if (activeRightTab !== 'code') return undefined;
-    const rafId = requestAnimationFrame(() => {
-      editorRef.current?.layout();
+    const rafId = requestAnimationFrame(relayoutEditor);
+    const timerId = window.setTimeout(relayoutEditor, 60);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [mobilePane, activeRightTab, activeLeftTab, relayoutEditor]);
+
+  useEffect(() => {
+    const container = editorWrapperRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+
+    let rafId = null;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 20 && height > 20) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            editorRef.current?.layout({
+              width: Math.floor(width),
+              height: Math.floor(height),
+            });
+          });
+        }
+      }
     });
-    return () => cancelAnimationFrame(rafId);
-  }, [mobilePane, activeRightTab]);
+
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [problem]);
 
   const handleEditorChange = (value) => {
     setCode(value || '');
@@ -251,6 +294,7 @@ const ProblemPage = () => {
 
   const handleEditorDidMount = (editor) => {
     editorRef.current = editor;
+    relayoutEditor();
   };
 
   const handleApplyCode = (generatedCode) => {
@@ -287,9 +331,14 @@ const ProblemPage = () => {
         (typeof error.response?.data === 'string'
           ? error.response.data
           : null);
+      const rateLimitText =
+        error.response?.status === 429
+          ? `${serverMsg || 'Rate limit reached.'} ${formatRetryCountdown(error.rateLimitInfo?.retryAfter)}`
+          : null;
       setRunResult({
         success: false,
         error:
+          rateLimitText ||
           serverMsg ||
           'Unable to run code. Check your connection and try again.',
       });
@@ -321,9 +370,14 @@ const ProblemPage = () => {
         (typeof error.response?.data === 'string'
           ? error.response.data
           : null);
+      const rateLimitText =
+        error.response?.status === 429
+          ? `${serverMsg || 'Rate limit reached.'} ${formatRetryCountdown(error.rateLimitInfo?.retryAfter)}`
+          : null;
       setSubmitResult({
         accepted: false,
         error:
+          rateLimitText ||
           serverMsg ||
           'Unable to submit code. Check your connection and try again.',
       });
@@ -772,7 +826,7 @@ const ProblemPage = () => {
               <div
                 className={
                   activeRightTab === 'code'
-                    ? 'flex flex-1 min-h-[420px] flex-col overflow-hidden lg:min-h-0'
+                    ? 'flex h-full min-h-[420px] flex-1 flex-col overflow-hidden lg:min-h-0'
                     : 'hidden'
                 }
               >
@@ -836,55 +890,68 @@ const ProblemPage = () => {
                 </div>
 
                 {/* Harmonized Monaco Editor Surface */}
-                <div className="relative min-h-[380px] w-full flex-1 bg-[var(--lp-surface-well)]">
-                  <Editor
-                    height="100%"
-                    width="100%"
-                    language={getLanguageForMonaco(selectedLanguage)}
-                    value={code}
-                    beforeMount={handleEditorBeforeMount}
-                    onChange={handleEditorChange}
-                    onMount={handleEditorDidMount}
-                    loading={
-                      <div className="flex h-full w-full flex-col gap-3 bg-[var(--lp-surface-well)] p-5">
-                        <div className="nx-skeleton h-4 w-2/3 rounded-[6px]" />
-                        <div className="nx-skeleton h-4 w-1/2 rounded-[6px]" />
-                        <div className="nx-skeleton h-4 w-3/5 rounded-[6px]" />
-                        <div className="nx-skeleton h-4 w-2/5 rounded-[6px]" />
-                      </div>
-                    }
-                    theme={
-                      theme === 'light'
-                        ? 'nexcode-crisp-light'
-                        : 'nexcode-warm-stone'
-                    }
-                    options={{
-                      fontFamily:
-                        "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-                      fontSize: editorPrefs.fontSize,
-                      lineHeight: 22,
-                      fontLigatures: true,
-                      minimap: { enabled: editorPrefs.minimap },
-                      padding: { top: 14, bottom: 14 },
-                      scrollBeyondLastLine: false,
-                      automaticLayout: true,
-                      tabSize: editorPrefs.tabSize,
-                      insertSpaces: true,
-                      wordWrap: editorPrefs.wordWrap,
-                      lineNumbers: 'on',
-                      glyphMargin: false,
-                      folding: true,
-                      lineDecorationsWidth: 10,
-                      lineNumbersMinChars: 3,
-                      renderLineHighlight: 'line',
-                      smoothScrolling: true,
-                      selectOnLineNumbers: true,
-                      roundedSelection: false,
-                      readOnly: false,
-                      cursorStyle: 'line',
-                      mouseWheelZoom: true,
-                    }}
-                  />
+                <div
+                  ref={editorWrapperRef}
+                  className="relative flex-1 min-h-[420px] w-full overflow-hidden bg-[var(--lp-surface-well)]"
+                >
+                  <div className="absolute inset-0">
+                    <Editor
+                      height="100%"
+                      width="100%"
+                      wrapperProps={{
+                        style: {
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                        },
+                      }}
+                      language={getLanguageForMonaco(selectedLanguage)}
+                      value={code}
+                      beforeMount={handleEditorBeforeMount}
+                      onChange={handleEditorChange}
+                      onMount={handleEditorDidMount}
+                      loading={
+                        <div className="flex h-full w-full flex-col gap-3 bg-[var(--lp-surface-well)] p-5">
+                          <div className="nx-skeleton h-4 w-2/3 rounded-[6px]" />
+                          <div className="nx-skeleton h-4 w-1/2 rounded-[6px]" />
+                          <div className="nx-skeleton h-4 w-3/5 rounded-[6px]" />
+                          <div className="nx-skeleton h-4 w-2/5 rounded-[6px]" />
+                        </div>
+                      }
+                      theme={
+                        theme === 'light'
+                          ? 'nexcode-crisp-light'
+                          : 'nexcode-warm-stone'
+                      }
+                      options={{
+                        fontFamily:
+                          "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+                        fontSize: editorPrefs.fontSize,
+                        lineHeight: 22,
+                        fontLigatures: true,
+                        minimap: { enabled: editorPrefs.minimap },
+                        padding: { top: 14, bottom: 14 },
+                        scrollBeyondLastLine: false,
+                        automaticLayout: false,
+                        tabSize: editorPrefs.tabSize,
+                        insertSpaces: true,
+                        wordWrap: editorPrefs.wordWrap,
+                        lineNumbers: 'on',
+                        glyphMargin: false,
+                        folding: true,
+                        lineDecorationsWidth: 10,
+                        lineNumbersMinChars: 3,
+                        renderLineHighlight: 'line',
+                        smoothScrolling: true,
+                        selectOnLineNumbers: true,
+                        roundedSelection: false,
+                        readOnly: false,
+                        cursorStyle: 'line',
+                        mouseWheelZoom: true,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 

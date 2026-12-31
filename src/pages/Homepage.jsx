@@ -29,6 +29,7 @@ function Homepage() {
   const [solvedProblems, setSolvedProblems] = useState([]);
   const [loadingProblems, setLoadingProblems] = useState(true);
   const [problemsError, setProblemsError] = useState(null);
+  const [redirectingToLogin, setRedirectingToLogin] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState(DEFAULT_PROBLEM_FILTERS);
 
@@ -43,7 +44,11 @@ function Homepage() {
       setProblemsError(null);
     } catch (error) {
       console.error('Error fetching problems:', error);
-      setProblemsError('Check your connection and try again.');
+      if (error?.response?.status === 401) {
+        setRedirectingToLogin(true);
+      } else {
+        setProblemsError('Check your connection and try again.');
+      }
     } finally {
       setLoadingProblems(false);
     }
@@ -70,7 +75,11 @@ function Homepage() {
       } catch (error) {
         console.error('Error fetching problems:', error);
         if (!cancelled) {
-          setProblemsError('Check your connection and try again.');
+          if (error?.response?.status === 401) {
+            setRedirectingToLogin(true);
+          } else {
+            setProblemsError('Check your connection and try again.');
+          }
         }
       } finally {
         if (!cancelled) {
@@ -209,7 +218,11 @@ function Homepage() {
             />
 
             {/* Problems List */}
-            {loadingProblems ? (
+            {redirectingToLogin ? (
+              <div className="rounded-[12px] border border-[var(--lp-border)] bg-[var(--lp-surface)] p-8 text-center font-sans text-sm text-[var(--lp-text-secondary)]">
+                Redirecting to sign in...
+              </div>
+            ) : loadingProblems ? (
               <ProblemsSkeleton />
             ) : problemsError ? (
               <ProblemsStatePanel
