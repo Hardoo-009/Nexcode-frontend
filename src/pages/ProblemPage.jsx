@@ -31,6 +31,7 @@ import SubmissionHistory from '../components/SubmissionHistory';
 import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';
 import axiosClient, { formatRetryCountdown } from '../utils/axiosClient';
+import { socket } from '../utils/socketClient';
 import TopicIcon from '../utils/topicIcons';
 import '../components/problem/workspaceTheme.css';
 
@@ -107,9 +108,15 @@ const ProblemPage = () => {
   const [activeRightTab, setActiveRightTab] = useState('code');
   const [mobilePane, setMobilePane] = useState('problem');
   const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0);
+  const [executionStage, setExecutionStage] = useState(null);
+  const [socketConnected, setSocketConnected] = useState(() => socket.connected);
   const editorRef = useRef(null);
   const editorWrapperRef = useRef(null);
   const selectedLanguageRef = useRef(selectedLanguage);
+  const activeJobRef = useRef(null);
+  const safetyTimeoutRef = useRef(null);
+  const fallbackStartTimerRef = useRef(null);
+  const fallbackPollIntervalRef = useRef(null);
   let { problemId } = useParams();
 
   useEffect(() => {
@@ -312,10 +319,163 @@ const ProblemPage = () => {
     setSelectedLanguage(language);
   };
 
+  const clearAllJobTimers = useCallback(() => {
+    if (safetyTimeoutRef.current) {
+      window.clearTimeout(safetyTimeoutRef.current);
+      safetyTimeoutRef.current = null;
+    }
+    if (fallbackStartTimerRef.current) {
+      window.clearTimeout(fallbackStartTimerRef.current);
+      fallbackStartTimerRef.current = null;
+    }
+    if (fallbackPollIntervalRef.current) {
+      window.clearInterval(fallbackPollIntervalRef.current);
+      fallbackPollIntervalRef.current = null;
+    }
+  }, []);
+
+  const finalizeRunResult = useCallback(
+    (data) => {
+      clearAllJobTimers();
+      activeJobRef.current = null;
+      setExecutionStage(null);
+      setRunning(false);
+      setRunResult({
+        success: Boolean(data?.success),
+        runtime: data?.runtime,
+        memory: data?.memory,
+        testCases: data?.testCases,
+        error: data?.error || null,
+      });
+      if (data?.error && (!data?.testCases || data.testCases.length === 0)) {
+        toast.error(data.error);
+      }
+    },
+    [clearAllJobTimers],
+  );
+
+  const finalizeSubmitResult = useCallback(
+    (data) => {
+      clearAllJobTimers();
+      activeJobRef.current = null;
+      setExecutionStage(null);
+      setSubmitting(false);
+      setSubmitResult({
+        accepted: Boolean(data?.accepted),
+        passedTestCases: data?.passedTestCases,
+        totalTestCases: data?.totalTestCases,
+        runtime: data?.runtime,
+        memory: data?.memory,
+        error: data?.error || null,
+      });
+      setSubmissionsRefreshKey((prev) => prev + 1);
+    },
+    [clearAllJobTimers],
+  );
+
+  const pollSubmissionStatus = useCallback(
+    async (submissionId) => {
+      if (!submissionId) return;
+      try {
+        const { data } = await axiosClient.get(
+          `/submission/status/${submissionId}`,
+        );
+        if (
+          data &&
+          data.status !== 'pending' &&
+          activeJobRef.current?.type === 'submit' &&
+          String(activeJobRef.current?.submissionId) === String(submissionId)
+        ) {
+          finalizeSubmitResult(data);
+        }
+      } catch {
+        // Silent fallback retry on transient network errors
+      }
+    },
+    [finalizeSubmitResult],
+  );
+
+  useEffect(() => {
+    const matchesActiveJob = (payload) => {
+      const job = activeJobRef.current;
+      if (!job || !payload) return false;
+      if (payload.type !== job.type) return false;
+      if (String(payload.problemId) !== String(job.problemId)) return false;
+      if (job.jobId && payload.jobId && String(job.jobId) !== String(payload.jobId)) {
+        return false;
+      }
+      if (
+        job.submissionId &&
+        payload.submissionId &&
+        String(job.submissionId) !== String(payload.submissionId)
+      ) {
+        return false;
+      }
+      return true;
+    };
+
+    const onConnect = () => {
+      setSocketConnected(true);
+      const job = activeJobRef.current;
+      if (job?.type === 'submit' && job?.submissionId) {
+        pollSubmissionStatus(job.submissionId);
+      }
+    };
+
+    const onDisconnect = () => {
+      setSocketConnected(false);
+    };
+
+    const onStatus = (data) => {
+      if (!matchesActiveJob(data)) return;
+      setExecutionStage({
+        type: data.type,
+        stage: 'judging',
+        message: data.message || 'Running test cases...',
+        jobId: data.jobId,
+        submissionId: data.submissionId,
+      });
+    };
+
+    const onResult = (data) => {
+      if (!matchesActiveJob(data)) return;
+      if (data.type === 'run') {
+        finalizeRunResult(data);
+      } else if (data.type === 'submit') {
+        finalizeSubmitResult(data);
+      }
+    };
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('submission:status', onStatus);
+    socket.on('submission:result', onResult);
+
+    return () => {
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('submission:status', onStatus);
+      socket.off('submission:result', onResult);
+      clearAllJobTimers();
+    };
+  }, [clearAllJobTimers, finalizeRunResult, finalizeSubmitResult, pollSubmissionStatus]);
+
   const handleRun = async () => {
+    clearAllJobTimers();
     setRunning(true);
     setRunResult(null);
     setActiveRightTab('testcase');
+    activeJobRef.current = {
+      type: 'run',
+      problemId,
+      jobId: null,
+      submissionId: null,
+    };
+    setExecutionStage({
+      type: 'run',
+      stage: 'queued',
+      message: 'Queued for execution...',
+    });
 
     try {
       const response = await axiosClient.post(`/submission/run/${problemId}`, {
@@ -323,9 +483,38 @@ const ProblemPage = () => {
         language: selectedLanguage,
       });
 
-      setRunResult(response.data);
+      if (response.status === 202 || response.data?.queued) {
+        if (activeJobRef.current) {
+          activeJobRef.current.jobId = response.data?.jobId || null;
+        }
+        setExecutionStage((prev) =>
+          prev?.type === 'run'
+            ? {
+                ...prev,
+                jobId: response.data?.jobId,
+                message: response.data?.message || prev.message,
+              }
+            : prev,
+        );
+
+        safetyTimeoutRef.current = window.setTimeout(() => {
+          if (activeJobRef.current?.type === 'run') {
+            clearAllJobTimers();
+            activeJobRef.current = null;
+            setExecutionStage(null);
+            setRunning(false);
+            toast.warning('Code execution timed out. Please try again.');
+          }
+        }, 30000);
+      } else {
+        finalizeRunResult(response.data);
+      }
     } catch (error) {
       console.error('Error running code:', error);
+      clearAllJobTimers();
+      activeJobRef.current = null;
+      setExecutionStage(null);
+      setRunning(false);
       const serverMsg =
         error.response?.data?.message ||
         (typeof error.response?.data === 'string'
@@ -342,15 +531,25 @@ const ProblemPage = () => {
           serverMsg ||
           'Unable to run code. Check your connection and try again.',
       });
-    } finally {
-      setRunning(false);
     }
   };
 
   const handleSubmitCode = async () => {
+    clearAllJobTimers();
     setSubmitting(true);
     setSubmitResult(null);
     setActiveRightTab('result');
+    activeJobRef.current = {
+      type: 'submit',
+      problemId,
+      jobId: null,
+      submissionId: null,
+    };
+    setExecutionStage({
+      type: 'submit',
+      stage: 'queued',
+      message: 'Submission queued...',
+    });
 
     try {
       const response = await axiosClient.post(
@@ -361,10 +560,54 @@ const ProblemPage = () => {
         },
       );
 
-      setSubmitResult(response.data);
-      setSubmissionsRefreshKey((prev) => prev + 1);
+      if (response.status === 202 || response.data?.queued) {
+        const jobId = response.data?.jobId || null;
+        const submissionId = response.data?.submissionId || null;
+
+        if (activeJobRef.current) {
+          activeJobRef.current.jobId = jobId;
+          activeJobRef.current.submissionId = submissionId;
+        }
+        setExecutionStage((prev) =>
+          prev?.type === 'submit'
+            ? {
+                ...prev,
+                jobId,
+                submissionId,
+                message: response.data?.message || prev.message,
+              }
+            : prev,
+        );
+
+        if (submissionId) {
+          fallbackStartTimerRef.current = window.setTimeout(() => {
+            pollSubmissionStatus(submissionId);
+            fallbackPollIntervalRef.current = window.setInterval(() => {
+              pollSubmissionStatus(submissionId);
+            }, 2500);
+          }, 5000);
+        }
+
+        safetyTimeoutRef.current = window.setTimeout(() => {
+          if (activeJobRef.current?.type === 'submit') {
+            clearAllJobTimers();
+            activeJobRef.current = null;
+            setExecutionStage(null);
+            setSubmitting(false);
+            toast.warning(
+              'Submission is taking longer than expected. Check the Submissions tab shortly.',
+            );
+          }
+        }, 30000);
+      } else {
+        finalizeSubmitResult(response.data);
+      }
     } catch (error) {
       console.error('Error submitting code:', error);
+      clearAllJobTimers();
+      activeJobRef.current = null;
+      setExecutionStage(null);
+      setSubmitting(false);
       const serverMsg =
         error.response?.data?.message ||
         (typeof error.response?.data === 'string'
@@ -381,8 +624,6 @@ const ProblemPage = () => {
           serverMsg ||
           'Unable to submit code. Check your connection and try again.',
       });
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -960,6 +1201,8 @@ const ProblemPage = () => {
                   visibleTestCases={problem?.visibleTestCases}
                   runResult={runResult}
                   running={running}
+                  executionStage={executionStage}
+                  isSocketConnected={socketConnected}
                 />
               )}
 
@@ -967,6 +1210,8 @@ const ProblemPage = () => {
                 <ResultPanel
                   submitResult={submitResult}
                   submitting={submitting}
+                  executionStage={executionStage}
+                  isSocketConnected={socketConnected}
                   onViewSubmissions={() => {
                     setActiveLeftTab('submissions');
                     setMobilePane('problem');
@@ -1006,7 +1251,11 @@ const ProblemPage = () => {
                         className="animate-spin"
                         aria-hidden="true"
                       />
-                      <span>Running...</span>
+                      <span>
+                        {executionStage?.stage === 'judging'
+                          ? 'Judging...'
+                          : 'Queued...'}
+                      </span>
                     </>
                   ) : (
                     <>
@@ -1031,7 +1280,11 @@ const ProblemPage = () => {
                         className="animate-spin"
                         aria-hidden="true"
                       />
-                      <span>Submitting...</span>
+                      <span>
+                        {executionStage?.stage === 'judging'
+                          ? 'Judging...'
+                          : 'Queued...'}
+                      </span>
                     </>
                   ) : (
                     <>

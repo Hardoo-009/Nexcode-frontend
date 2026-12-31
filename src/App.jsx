@@ -11,6 +11,7 @@ import LandingPage from './pages/LandingPage';
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from './authSlice';
 import { useEffect } from 'react';
+import { connectSocket, disconnectSocket } from './utils/socketClient';
 import { Loader2 } from 'lucide-react';
 import NexcodeLogo from './components/brand/NexcodeLogo';
 import AdminPanel from './components/AdminPanel';
@@ -36,6 +37,20 @@ function App() {
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      connectSocket();
+    } else {
+      disconnectSocket();
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    return () => {
+      disconnectSocket();
+    };
+  }, []);
 
   if (isCheckingAuth && location.pathname !== '/') {
     const isLight = theme === 'light';

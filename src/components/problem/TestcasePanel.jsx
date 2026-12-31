@@ -1,27 +1,26 @@
-import { CheckCircle, CircleNotch, XCircle } from '@phosphor-icons/react';
+import { CheckCircle, XCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
+import LiveJudgingStepper from './LiveJudgingStepper';
 
 export default function TestcasePanel({
   visibleTestCases = [],
   runResult,
   running,
+  executionStage,
+  isSocketConnected = true,
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   if (running) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-        <CircleNotch
-          size={20}
-          weight="bold"
-          className="animate-spin text-[var(--lp-accent)]"
-          aria-hidden="true"
-        />
-        <p className="mt-3 font-sans text-xs text-[var(--lp-text-muted)]">
-          Running visible test cases on Judge0 CE...
-        </p>
-      </div>
+      <LiveJudgingStepper
+        stage={executionStage?.stage || 'queued'}
+        message={
+          executionStage?.message || 'Running visible test cases on Judge0 CE...'
+        }
+        isConnected={isSocketConnected}
+      />
     );
   }
 

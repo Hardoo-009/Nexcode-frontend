@@ -29,6 +29,7 @@
     "react-syntax-highlighter": "^16.1.2",
     "recharts": "^3.11.3",
     "remark-gfm": "^4.0.1",
+    "socket.io-client": "^4.8.4",
     "sonner": "^2.0.8",
     "tailwindcss": "^4.3.3",
     "zod": "^4.4.3"
