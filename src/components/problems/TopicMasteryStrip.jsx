@@ -12,6 +12,7 @@ const MASTERY_TOPICS = [
 export default function TopicMasteryStrip({
   problems = [],
   solvedIdSet,
+  platformStats = null,
   activeTag = 'all',
   onTagSelect,
 }) {
@@ -22,6 +23,25 @@ export default function TopicMasteryStrip({
       graph: { solved: 0, total: 0 },
       dp: { solved: 0, total: 0 },
     };
+
+    if (platformStats?.byTag && typeof platformStats.byTag === 'object') {
+      for (const [rawKey, bucket] of Object.entries(platformStats.byTag)) {
+        const normalizedKey = String(rawKey)
+          .toLowerCase()
+          .replace(/[\s_-]+/g, '');
+        const matchedTopic =
+          normalizedKey === 'linkedlist'
+            ? 'linkedlist'
+            : map[normalizedKey]
+              ? normalizedKey
+              : null;
+        if (matchedTopic) {
+          map[matchedTopic].solved += Number(bucket?.solved) || 0;
+          map[matchedTopic].total += Number(bucket?.total) || 0;
+        }
+      }
+      return map;
+    }
 
     for (const p of problems) {
       if (!p || typeof p !== 'object') continue;
@@ -38,7 +58,7 @@ export default function TopicMasteryStrip({
     }
 
     return map;
-  }, [problems, solvedIdSet]);
+  }, [problems, solvedIdSet, platformStats]);
 
   return (
     <div

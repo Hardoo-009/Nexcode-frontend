@@ -1,3 +1,4 @@
+import { ArrowDown, CircleNotch } from '@phosphor-icons/react';
 import {
   AlertCircle,
   Check,
@@ -79,7 +80,10 @@ function formatDate(dateString) {
 
 const SubmissionHistory = ({ problemId, refreshKey = 0 }) => {
   const [submissions, setSubmissions] = useState([]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [selectedSubmission, setSelectedSubmission] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
@@ -92,8 +96,11 @@ const SubmissionHistory = ({ problemId, refreshKey = 0 }) => {
       setError(null);
       const response = await axiosClient.get(
         `/problem/submittedproblem/${problemId}`,
+        { params: { limit: 10 } },
       );
-      setSubmissions(response.data.submissions || []);
+      setSubmissions(response.data?.submissions || []);
+      setNextCursor(response.data?.pagination?.nextCursor || null);
+      setHasMore(Boolean(response.data?.pagination?.hasMore));
     } catch (err) {
       setError('Failed to fetch submission history.');
       console.error(err);
@@ -108,9 +115,12 @@ const SubmissionHistory = ({ problemId, refreshKey = 0 }) => {
       try {
         const response = await axiosClient.get(
           `/problem/submittedproblem/${problemId}`,
+          { params: { limit: 10 } },
         );
         if (!cancelled) {
-          setSubmissions(response.data.submissions || []);
+          setSubmissions(response.data?.submissions || []);
+          setNextCursor(response.data?.pagination?.nextCursor || null);
+          setHasMore(Boolean(response.data?.pagination?.hasMore));
           setError(null);
         }
       } catch (err) {
@@ -129,6 +139,29 @@ const SubmissionHistory = ({ problemId, refreshKey = 0 }) => {
       cancelled = true;
     };
   }, [problemId, refreshKey]);
+
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore || !nextCursor) return;
+    setLoadingMore(true);
+    try {
+      const response = await axiosClient.get(
+        `/problem/submittedproblem/${problemId}`,
+        { params: { limit: 10, cursor: nextCursor } },
+      );
+      const incoming = response.data?.submissions || [];
+      setSubmissions((prev) => {
+        const seen = new Set(prev.map((item) => item._id));
+        const unique = incoming.filter((item) => !seen.has(item._id));
+        return [...prev, ...unique];
+      });
+      setNextCursor(response.data?.pagination?.nextCursor || null);
+      setHasMore(Boolean(response.data?.pagination?.hasMore));
+    } catch (err) {
+      console.error('Failed to load more submissions:', err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (!selectedSubmission) return undefined;
@@ -456,6 +489,40 @@ const SubmissionHistory = ({ problemId, refreshKey = 0 }) => {
             </tbody>
           </table>
           </div>
+
+          {hasMore ? (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-3.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loadingMore ? (
+                  <>
+                    <CircleNotch
+                      size={14}
+                      weight="bold"
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Loading submissions...</span>
+                  </>
+                ) : (
+                  <>
+                    <ArrowDown size={14} weight="duotone" aria-hidden="true" />
+                    <span>Load more submissions</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            submissions.length > 0 && (
+              <p className="mt-4 text-center font-mono text-[11px] text-[var(--lp-text-muted)]">
+                All submissions loaded
+              </p>
+            )
+          )}
         </>
       )}
 

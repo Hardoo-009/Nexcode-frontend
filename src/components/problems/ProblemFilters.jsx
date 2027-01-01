@@ -4,6 +4,7 @@ import {
   ArrowCounterClockwise,
   BracketsSquare,
   CaretDown,
+  CircleNotch,
   Graph,
   GridFour,
   LinkSimple,
@@ -38,6 +39,7 @@ export default function ProblemFilters({
   totalCount,
   onPickRandom,
   canPickRandom = false,
+  pickingRandom = false,
 }) {
   const searchRef = useRef(null);
 
@@ -187,15 +189,24 @@ export default function ProblemFilters({
           <button
             type="button"
             onClick={onPickRandom}
-            disabled={!canPickRandom}
+            disabled={!canPickRandom || pickingRandom}
             title={
               canPickRandom
-                ? 'Open a random unsolved problem from this list'
-                : 'No unsolved problems in current filter'
+                ? 'Open a random unsolved problem'
+                : 'No unsolved problems available'
             }
             className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--lp-border)] bg-transparent px-3 font-sans text-[13px] font-medium text-[var(--lp-text-secondary)] transition-colors duration-150 hover:border-[var(--lp-border-hover)] hover:bg-[var(--lp-surface)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Shuffle size={15} weight="duotone" aria-hidden="true" />
+            {pickingRandom ? (
+              <CircleNotch
+                size={15}
+                weight="bold"
+                className="animate-spin"
+                aria-hidden="true"
+              />
+            ) : (
+              <Shuffle size={15} weight="duotone" aria-hidden="true" />
+            )}
             <span>Pick random</span>
           </button>
         </div>

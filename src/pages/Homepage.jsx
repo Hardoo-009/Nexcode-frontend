@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
 import axiosClient from '../utils/axiosClient';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
 import Container from '../components/landing/Container';
 import ProblemCardList from '../components/problems/ProblemCardList';
 import ProblemFilters from '../components/problems/ProblemFilters';
+import ProblemPagination from '../components/problems/ProblemPagination';
 import ProblemProgressCard from '../components/problems/ProblemProgressCard';
 import ProblemsSkeleton from '../components/problems/ProblemsSkeleton';
 import ProblemsStatePanel from '../components/problems/ProblemsStatePanel';
@@ -16,43 +18,175 @@ import TopicMasteryStrip from '../components/problems/TopicMasteryStrip';
 import '../components/problems/problemsTheme.css';
 import {
   buildSolvedIdSet,
-  DEFAULT_PROBLEM_FILTERS,
-  filterProblems,
   isProblemFilterActive,
 } from '../utils/problemFilters';
+
+const PAGE_LIMIT = 10;
+
+function parsePageParam(raw) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 ? n : 1;
+}
 
 function Homepage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useSelector((state) => state.auth);
+
+  const page = parsePageParam(searchParams.get('page'));
+  const urlSearch = searchParams.get('search') || '';
+  const difficulty = searchParams.get('difficulty') || 'all';
+  const tag = searchParams.get('tag') || 'all';
+  const status = searchParams.get('status') || 'all';
+
+  const filters = useMemo(
+    () => ({ difficulty, tag, status }),
+    [difficulty, tag, status],
+  );
+
+  const [searchInput, setSearchInput] = useState(urlSearch);
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+
   const [problems, setProblems] = useState([]);
+  const [pagination, setPagination] = useState({
+    currentPage: 1,
+    limit: PAGE_LIMIT,
+    totalItems: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  });
+  const [platformStats, setPlatformStats] = useState(null);
   const [solvedProblems, setSolvedProblems] = useState([]);
   const [loadingProblems, setLoadingProblems] = useState(true);
   const [problemsError, setProblemsError] = useState(null);
   const [redirectingToLogin, setRedirectingToLogin] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState(DEFAULT_PROBLEM_FILTERS);
+  const [pickingRandom, setPickingRandom] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
-  const fetchProblems = useCallback(async ({ showLoader = false } = {}) => {
-    if (showLoader) {
+  const hasLoadedStatsRef = useRef(false);
+  const listTopRef = useRef(null);
+
+  const updateUrlParams = useCallback(
+    (updates, { resetPage = false } = {}) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          for (const [k, v] of Object.entries(updates)) {
+            if (v === undefined || v === null || v === '' || v === 'all') {
+              next.delete(k);
+            } else {
+              next.set(k, String(v));
+            }
+          }
+          if (resetPage) {
+            next.delete('page');
+          } else if (next.get('page') === '1') {
+            next.delete('page');
+          }
+          return next;
+        },
+        { replace: false },
+      );
+    },
+    [setSearchParams],
+  );
+
+  // 300ms debounced search -> URL param (resetting page to 1)
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === urlSearch) return undefined;
+    const timer = window.setTimeout(() => {
+      updateUrlParams({ search: trimmed }, { resetPage: true });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, urlSearch, updateUrlParams]);
+
+  // Fetch paginated problems + optional full-platform stats on initial load
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    (async () => {
       setLoadingProblems(true);
       setProblemsError(null);
-    }
-    try {
-      const { data } = await axiosClient.get('/problem/getallproblem');
-      setProblems(data.getProblem);
-      setProblemsError(null);
-    } catch (error) {
-      console.error('Error fetching problems:', error);
-      if (error?.response?.status === 401) {
-        setRedirectingToLogin(true);
-      } else {
-        setProblemsError('Check your connection and try again.');
+
+      const params = {
+        page,
+        limit: PAGE_LIMIT,
+      };
+      if (urlSearch) params.search = urlSearch;
+      if (difficulty !== 'all') params.difficulty = difficulty;
+      if (tag !== 'all') params.tag = tag;
+      if (status !== 'all') params.status = status;
+      if (!hasLoadedStatsRef.current) {
+        params.includeStats = 'true';
       }
-    } finally {
-      setLoadingProblems(false);
-    }
-  }, []);
+
+      try {
+        const { data } = await axiosClient.get('/problem/getallproblem', {
+          params,
+          signal: controller.signal,
+        });
+        if (!active) return;
+
+        const nextProblems = Array.isArray(data?.problems)
+          ? data.problems
+          : Array.isArray(data?.getProblem)
+            ? data.getProblem
+            : [];
+        setProblems(nextProblems);
+
+        if (data?.pagination) {
+          setPagination(data.pagination);
+        } else {
+          setPagination({
+            currentPage: page,
+            limit: PAGE_LIMIT,
+            totalItems: nextProblems.length,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPrevPage: false,
+          });
+        }
+
+        if (data?.stats) {
+          setPlatformStats(data.stats);
+          hasLoadedStatsRef.current = true;
+        }
+        setProblemsError(null);
+      } catch (error) {
+        if (
+          error?.code === 'ERR_CANCELED' ||
+          error?.name === 'CanceledError' ||
+          controller.signal.aborted
+        ) {
+          return;
+        }
+        console.error('Error fetching problems:', error);
+        if (!active) return;
+        if (error?.response?.status === 401) {
+          setRedirectingToLogin(true);
+        } else {
+          setProblemsError('Check your connection and try again.');
+        }
+      } finally {
+        if (active && !controller.signal.aborted) {
+          setLoadingProblems(false);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [page, urlSearch, difficulty, tag, status, retryKey]);
 
   const fetchSolvedProblems = useCallback(async () => {
     try {
@@ -64,50 +198,25 @@ function Homepage() {
   }, []);
 
   useEffect(() => {
+    if (!user) return undefined;
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await axiosClient.get('/problem/getallproblem');
+        const { data } = await axiosClient.get('/problem/problemsolvedbyuser');
         if (!cancelled) {
-          setProblems(data.getProblem);
-          setProblemsError(null);
+          setSolvedProblems(data);
         }
       } catch (error) {
-        console.error('Error fetching problems:', error);
-        if (!cancelled) {
-          if (error?.response?.status === 401) {
-            setRedirectingToLogin(true);
-          } else {
-            setProblemsError('Check your connection and try again.');
-          }
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingProblems(false);
-        }
+        console.error('Error fetching solved problems:', error);
       }
     })();
-
-    if (user) {
-      (async () => {
-        try {
-          const { data } = await axiosClient.get('/problem/problemsolvedbyuser');
-          if (!cancelled) {
-            setSolvedProblems(data);
-          }
-        } catch (error) {
-          console.error('Error fetching solved problems:', error);
-        }
-      })();
-    }
-
     return () => {
       cancelled = true;
     };
   }, [user]);
 
   const handleRetry = () => {
-    fetchProblems({ showLoader: true });
+    setRetryKey((prev) => prev + 1);
     if (user) fetchSolvedProblems();
   };
 
@@ -117,47 +226,51 @@ function Homepage() {
   };
 
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+    updateUrlParams({ [key]: value }, { resetPage: true });
   };
 
   const handleResetFilters = () => {
-    setFilters(DEFAULT_PROBLEM_FILTERS);
-    setSearchQuery('');
+    setSearchInput('');
+    setSearchParams({}, { replace: false });
   };
 
-  const hasActiveFilters = isProblemFilterActive(filters, searchQuery);
+  const handlePageChange = (nextPage) => {
+    if (nextPage === page || nextPage < 1) return;
+    updateUrlParams({ page: nextPage === 1 ? undefined : nextPage });
+    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const hasActiveFilters = isProblemFilterActive(filters, searchInput);
 
   const solvedIdSet = useMemo(
     () => buildSolvedIdSet(solvedProblems),
     [solvedProblems],
   );
 
-  const filteredProblems = useMemo(
-    () =>
-      filterProblems(problems, {
-        filters,
-        searchQuery,
-        solvedIdSet,
-      }),
-    [problems, filters, searchQuery, solvedIdSet],
-  );
-
-  const unsolvedFiltered = useMemo(
-    () =>
-      filteredProblems.filter(
-        (p) => p?._id !== undefined && !solvedIdSet.has(String(p._id)),
-      ),
-    [filteredProblems, solvedIdSet],
-  );
-
-  const handlePickRandom = () => {
-    if (unsolvedFiltered.length === 0) return;
-    const picked =
-      unsolvedFiltered[Math.floor(Math.random() * unsolvedFiltered.length)];
-    if (picked?._id) {
-      navigate(`/problem/${picked._id}`);
+  const handlePickRandom = async () => {
+    if (pickingRandom) return;
+    setPickingRandom(true);
+    try {
+      const { data } = await axiosClient.get('/problem/random');
+      if (data?.problem?._id) {
+        navigate(`/problem/${data.problem._id}`);
+      } else {
+        toast.info('No unsolved problems available right now.');
+      }
+    } catch (error) {
+      if (error?.response?.status !== 401 && error?.response?.status !== 429) {
+        toast.error(
+          error?.response?.data?.message || 'Could not pick a random problem.',
+        );
+      }
+    } finally {
+      setPickingRandom(false);
     }
   };
+
+  const canPickRandom = platformStats
+    ? platformStats.totalSolved < platformStats.totalProblems
+    : true;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -190,8 +303,11 @@ function Homepage() {
                 <TopicMasteryStrip
                   problems={problems}
                   solvedIdSet={solvedIdSet}
+                  platformStats={platformStats}
                   activeTag={filters.tag}
-                  onTagSelect={(tag) => handleFilterChange('tag', tag)}
+                  onTagSelect={(selectedTag) =>
+                    handleFilterChange('tag', selectedTag)
+                  }
                 />
               </div>
 
@@ -199,23 +315,27 @@ function Homepage() {
                 <ProblemProgressCard
                   problems={problems}
                   solvedIdSet={solvedIdSet}
+                  platformStats={platformStats}
                 />
               </div>
             </div>
 
-            {/* Open Canvas Filter Toolbar */}
-            <ProblemFilters
-              filters={filters}
-              searchQuery={searchQuery}
-              onFilterChange={handleFilterChange}
-              onSearchChange={setSearchQuery}
-              onReset={handleResetFilters}
-              hasActiveFilters={hasActiveFilters}
-              filteredCount={filteredProblems.length}
-              totalCount={problems.length}
-              onPickRandom={handlePickRandom}
-              canPickRandom={unsolvedFiltered.length > 0}
-            />
+            <div ref={listTopRef} className="scroll-mt-20">
+              {/* Open Canvas Filter Toolbar */}
+              <ProblemFilters
+                filters={filters}
+                searchQuery={searchInput}
+                onFilterChange={handleFilterChange}
+                onSearchChange={setSearchInput}
+                onReset={handleResetFilters}
+                hasActiveFilters={hasActiveFilters}
+                filteredCount={problems.length}
+                totalCount={pagination.totalItems}
+                onPickRandom={handlePickRandom}
+                canPickRandom={canPickRandom}
+                pickingRandom={pickingRandom}
+              />
+            </div>
 
             {/* Problems List */}
             {redirectingToLogin ? (
@@ -231,25 +351,35 @@ function Homepage() {
                 onRetry={handleRetry}
               />
             ) : problems.length === 0 ? (
-              <ProblemsStatePanel variant="zero-data" />
-            ) : filteredProblems.length === 0 ? (
-              <ProblemsStatePanel
-                variant="filtered-empty"
-                onReset={handleResetFilters}
-              />
+              hasActiveFilters ? (
+                <ProblemsStatePanel
+                  variant="filtered-empty"
+                  onReset={handleResetFilters}
+                />
+              ) : (
+                <ProblemsStatePanel variant="zero-data" />
+              )
             ) : (
               <>
                 <ProblemTable
-                  problems={filteredProblems}
+                  problems={problems}
                   solvedIdSet={solvedIdSet}
                   activeTag={filters.tag}
-                  onTagClick={(tag) => handleFilterChange('tag', tag)}
+                  onTagClick={(selectedTag) =>
+                    handleFilterChange('tag', selectedTag)
+                  }
                 />
                 <ProblemCardList
-                  problems={filteredProblems}
+                  problems={problems}
                   solvedIdSet={solvedIdSet}
                   activeTag={filters.tag}
-                  onTagClick={(tag) => handleFilterChange('tag', tag)}
+                  onTagClick={(selectedTag) =>
+                    handleFilterChange('tag', selectedTag)
+                  }
+                />
+                <ProblemPagination
+                  pagination={pagination}
+                  onPageChange={handlePageChange}
                 />
               </>
             )}

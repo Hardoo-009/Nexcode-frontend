@@ -4,14 +4,19 @@ import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import {
+  ArrowCounterClockwise,
+  ArrowDown,
   ArrowRight,
   Check,
+  CircleNotch,
   Code,
   Copy,
   MagnifyingGlass,
   Tray,
+  WarningCircle,
   X,
 } from '@phosphor-icons/react';
+import axiosClient from '../../utils/axiosClient';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 import { normalizeTags } from '../../utils/problemTags';
 import TopicIcon from '../../utils/topicIcons';
@@ -94,12 +99,95 @@ export default function ProfileActivityFeed({
   solvedProblems = [],
   selectedDate,
   onClearDate,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
 }) {
   const [activeTab, setActiveTab] = useState('submissions');
   const [solvedSearch, setSolvedSearch] = useState('');
   const [selectedSub, setSelectedSub] = useState(null);
+  const [loadingCode, setLoadingCode] = useState(false);
+  const [codeError, setCodeError] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
   const copyTimerRef = useRef(null);
+  const codeCacheRef = useRef(new Map());
+  const codeAbortRef = useRef(null);
+  const activeSubIdRef = useRef(null);
+
+  const closeModal = () => {
+    codeAbortRef.current?.abort();
+    codeAbortRef.current = null;
+    activeSubIdRef.current = null;
+    setSelectedSub(null);
+    setLoadingCode(false);
+    setCodeError('');
+  };
+
+  const loadSubmissionCode = async (sub) => {
+    if (!sub?._id) return;
+    codeAbortRef.current?.abort();
+    activeSubIdRef.current = sub._id;
+
+    const cached = codeCacheRef.current.get(sub._id);
+    if (cached) {
+      setLoadingCode(false);
+      setCodeError('');
+      setSelectedSub((prev) =>
+        prev && prev._id === sub._id ? { ...prev, ...cached } : prev,
+      );
+      return;
+    }
+
+    if (typeof sub.code === 'string' && sub.code.length > 0) {
+      const entry = {
+        code: sub.code,
+        errorMessage: sub.errorMessage || '',
+      };
+      codeCacheRef.current.set(sub._id, entry);
+      setLoadingCode(false);
+      setCodeError('');
+      return;
+    }
+
+    const controller = new AbortController();
+    codeAbortRef.current = controller;
+    setLoadingCode(true);
+    setCodeError('');
+
+    try {
+      const { data } = await axiosClient.get(`/submission/${sub._id}/code`, {
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted || activeSubIdRef.current !== sub._id) {
+        return;
+      }
+      const entry = {
+        code: data?.code ?? '',
+        errorMessage: data?.errorMessage ?? sub.errorMessage ?? '',
+      };
+      codeCacheRef.current.set(sub._id, entry);
+      setSelectedSub((prev) =>
+        prev && prev._id === sub._id ? { ...prev, ...entry } : prev,
+      );
+    } catch (err) {
+      if (
+        err?.code === 'ERR_CANCELED' ||
+        err?.name === 'CanceledError' ||
+        controller.signal.aborted
+      ) {
+        return;
+      }
+      if (activeSubIdRef.current === sub._id) {
+        setCodeError(
+          err.response?.data?.message || 'Unable to load submitted code.',
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted && activeSubIdRef.current === sub._id) {
+        setLoadingCode(false);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!selectedSub) return undefined;
@@ -107,7 +195,13 @@ export default function ProfileActivityFeed({
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedSub(null);
+      if (event.key === 'Escape') {
+        codeAbortRef.current?.abort();
+        activeSubIdRef.current = null;
+        setSelectedSub(null);
+        setLoadingCode(false);
+        setCodeError('');
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -119,6 +213,7 @@ export default function ProfileActivityFeed({
 
   useEffect(() => {
     return () => {
+      codeAbortRef.current?.abort();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
@@ -259,6 +354,7 @@ export default function ProfileActivityFeed({
               </div>
             </div>
           ) : (
+            <>
             <div className="divide-y divide-[var(--lp-border)] overflow-hidden rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)]">
               {filteredSubmissions.map((sub) => {
                 const problemObj =
@@ -320,10 +416,13 @@ export default function ProfileActivityFeed({
                       type="button"
                       onClick={() => {
                         setCopiedCode(false);
+                        const cached = codeCacheRef.current.get(sub._id);
                         setSelectedSub({
                           ...sub,
+                          ...(cached || {}),
                           resolvedTitle: problemTitle,
                         });
+                        loadSubmissionCode(sub);
                       }}
                       className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] px-3 font-sans text-xs font-medium whitespace-nowrap text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
                     >
@@ -339,6 +438,41 @@ export default function ProfileActivityFeed({
                 );
               })}
             </div>
+            {hasMore && onLoadMore ? (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={onLoadMore}
+                  disabled={loadingMore}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] px-3.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loadingMore ? (
+                    <>
+                      <CircleNotch
+                        size={14}
+                        weight="bold"
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Loading activity...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArrowDown size={14} weight="duotone" aria-hidden="true" />
+                      <span>Load more activity</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            ) : (
+              filteredSubmissions.length > 0 &&
+              !selectedDate && (
+                <p className="mt-4 text-center font-mono text-[11px] text-[var(--lp-text-muted)]">
+                  All activity loaded
+                </p>
+              )
+            )}
+            </>
           )
         ) : (
           <div className="space-y-4">
@@ -431,7 +565,7 @@ export default function ProfileActivityFeed({
             aria-modal="true"
             aria-labelledby="profile-sub-modal-title"
             className="nexcode-profile-page fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px] sm:p-6"
-            onClick={() => setSelectedSub(null)}
+            onClick={closeModal}
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -453,8 +587,11 @@ export default function ProfileActivityFeed({
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
+                    disabled={
+                      loadingCode || Boolean(codeError) || !selectedSub.code
+                    }
                     onClick={() => handleCopyCode(selectedSub.code)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-2.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-2.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {copiedCode ? (
                       <>
@@ -481,7 +618,7 @@ export default function ProfileActivityFeed({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedSub(null)}
+                    onClick={closeModal}
                     aria-label="Close submission modal"
                     className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text-secondary)] hover:text-[var(--lp-text)]"
                   >
@@ -527,29 +664,71 @@ export default function ProfileActivityFeed({
                   </div>
                 )}
 
-                <div className="overflow-hidden rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)]">
-                  <div className="ws-scroll overflow-x-auto py-3.5">
-                    <pre className="m-0 font-mono text-[13px] leading-[1.65] text-[var(--lp-text)]">
-                      <code>
-                        {String(selectedSub.code || '')
-                          .split('\n')
-                          .map((line, i) => (
-                            <div key={i} className="flex px-4">
-                              <span
-                                aria-hidden="true"
-                                className="mr-4 inline-block w-6 shrink-0 select-none text-right tabular-nums text-[var(--lp-text-muted)] opacity-60"
-                              >
-                                {i + 1}
-                              </span>
-                              <span className="whitespace-pre">
-                                {line.length > 0 ? line : ' '}
-                              </span>
-                            </div>
-                          ))}
-                      </code>
-                    </pre>
+                {loadingCode ? (
+                  <div className="rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-5">
+                    <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--lp-text-secondary)]">
+                      <CircleNotch
+                        size={15}
+                        weight="bold"
+                        className="animate-spin text-[var(--lp-accent)]"
+                        aria-hidden="true"
+                      />
+                      <span>Loading submitted code...</span>
+                    </div>
+                    <div className="space-y-2.5">
+                      <div className="nx-skeleton h-3.5 w-3/4 rounded" />
+                      <div className="nx-skeleton h-3.5 w-1/2 rounded" />
+                      <div className="nx-skeleton h-3.5 w-2/3 rounded" />
+                    </div>
                   </div>
-                </div>
+                ) : codeError ? (
+                  <div className="flex flex-col items-start gap-3 rounded-[10px] border border-[var(--lp-danger)]/35 bg-[var(--lp-danger)]/10 p-4 text-xs text-[var(--lp-danger)]">
+                    <div className="flex items-center gap-2">
+                      <WarningCircle
+                        size={16}
+                        weight="duotone"
+                        aria-hidden="true"
+                      />
+                      <span>{codeError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => loadSubmissionCode(selectedSub)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-danger)]/35 bg-[var(--lp-surface)] px-3 py-1.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)]"
+                    >
+                      <ArrowCounterClockwise
+                        size={13}
+                        weight="duotone"
+                        aria-hidden="true"
+                      />
+                      <span>Retry</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="overflow-hidden rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)]">
+                    <div className="ws-scroll overflow-x-auto py-3.5">
+                      <pre className="m-0 font-mono text-[13px] leading-[1.65] text-[var(--lp-text)]">
+                        <code>
+                          {String(selectedSub.code || '')
+                            .split('\n')
+                            .map((line, i) => (
+                              <div key={i} className="flex px-4">
+                                <span
+                                  aria-hidden="true"
+                                  className="mr-4 inline-block w-6 shrink-0 select-none text-right tabular-nums text-[var(--lp-text-muted)] opacity-60"
+                                >
+                                  {i + 1}
+                                </span>
+                                <span className="whitespace-pre">
+                                  {line.length > 0 ? line : ' '}
+                                </span>
+                              </div>
+                            ))}
+                        </code>
+                      </pre>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>,

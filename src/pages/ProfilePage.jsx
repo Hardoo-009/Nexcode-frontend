@@ -20,6 +20,10 @@ export default function ProfilePage() {
   const { user: authUser } = useSelector((state) => state.auth);
 
   const [profile, setProfile] = useState(null);
+  const [historySubmissions, setHistorySubmissions] = useState([]);
+  const [historyCursor, setHistoryCursor] = useState(null);
+  const [historyHasMore, setHistoryHasMore] = useState(false);
+  const [loadingMoreHistory, setLoadingMoreHistory] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -28,10 +32,16 @@ export default function ProfilePage() {
     try {
       setLoading(true);
       setError(null);
-      const { data } = await axiosClient.get('/user/profile');
-      setProfile(data);
-      if (data?.user?.avatarUrl !== undefined) {
-        dispatch(updateUserAvatar(data.user.avatarUrl || null));
+      const [profileRes, historyRes] = await Promise.all([
+        axiosClient.get('/user/profile'),
+        axiosClient.get('/submission/history', { params: { limit: 10 } }),
+      ]);
+      setProfile(profileRes.data);
+      setHistorySubmissions(historyRes.data?.submissions || []);
+      setHistoryCursor(historyRes.data?.pagination?.nextCursor || null);
+      setHistoryHasMore(Boolean(historyRes.data?.pagination?.hasMore));
+      if (profileRes.data?.user?.avatarUrl !== undefined) {
+        dispatch(updateUserAvatar(profileRes.data.user.avatarUrl || null));
       }
     } catch (err) {
       console.error('Failed to fetch profile:', err);
@@ -47,12 +57,18 @@ export default function ProfilePage() {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await axiosClient.get('/user/profile');
+        const [profileRes, historyRes] = await Promise.all([
+          axiosClient.get('/user/profile'),
+          axiosClient.get('/submission/history', { params: { limit: 10 } }),
+        ]);
         if (cancelled) return;
-        setProfile(data);
+        setProfile(profileRes.data);
+        setHistorySubmissions(historyRes.data?.submissions || []);
+        setHistoryCursor(historyRes.data?.pagination?.nextCursor || null);
+        setHistoryHasMore(Boolean(historyRes.data?.pagination?.hasMore));
         setError(null);
-        if (data?.user?.avatarUrl !== undefined) {
-          dispatch(updateUserAvatar(data.user.avatarUrl || null));
+        if (profileRes.data?.user?.avatarUrl !== undefined) {
+          dispatch(updateUserAvatar(profileRes.data.user.avatarUrl || null));
         }
       } catch (err) {
         console.error('Failed to fetch profile:', err);
@@ -72,6 +88,28 @@ export default function ProfilePage() {
       cancelled = true;
     };
   }, [dispatch]);
+
+  const handleLoadMoreHistory = useCallback(async () => {
+    if (loadingMoreHistory || !historyHasMore || !historyCursor) return;
+    setLoadingMoreHistory(true);
+    try {
+      const { data } = await axiosClient.get('/submission/history', {
+        params: { limit: 10, cursor: historyCursor },
+      });
+      const incoming = data?.submissions || [];
+      setHistorySubmissions((prev) => {
+        const seen = new Set(prev.map((item) => item._id));
+        const unique = incoming.filter((item) => !seen.has(item._id));
+        return [...prev, ...unique];
+      });
+      setHistoryCursor(data?.pagination?.nextCursor || null);
+      setHistoryHasMore(Boolean(data?.pagination?.hasMore));
+    } catch (err) {
+      console.error('Failed to load more activity:', err);
+    } finally {
+      setLoadingMoreHistory(false);
+    }
+  }, [loadingMoreHistory, historyHasMore, historyCursor]);
 
   const handleLogout = () => {
     dispatch(logoutUser());
@@ -222,10 +260,13 @@ export default function ProfilePage() {
               />
 
               <ProfileActivityFeed
-                recentSubmissions={profile?.recentSubmissions}
+                recentSubmissions={historySubmissions}
                 solvedProblems={profile?.solvedProblems}
                 selectedDate={selectedDate}
                 onClearDate={() => setSelectedDate(null)}
+                hasMore={historyHasMore}
+                loadingMore={loadingMoreHistory}
+                onLoadMore={handleLoadMoreHistory}
               />
             </div>
           )}

@@ -7,10 +7,35 @@ const DIFFICULTY_META = [
   { key: 'hard', label: 'Hard', color: 'var(--lp-danger)' },
 ];
 
-export default function ProblemProgressCard({ problems = [], solvedIdSet }) {
+export default function ProblemProgressCard({
+  problems = [],
+  solvedIdSet,
+  platformStats = null,
+}) {
   const ringGradId = useId().replace(/:/g, '');
 
   const stats = useMemo(() => {
+    if (platformStats?.byDifficulty) {
+      const counts = {
+        easy: {
+          solved: Number(platformStats.byDifficulty.easy?.solved) || 0,
+          total: Number(platformStats.byDifficulty.easy?.total) || 0,
+        },
+        medium: {
+          solved: Number(platformStats.byDifficulty.medium?.solved) || 0,
+          total: Number(platformStats.byDifficulty.medium?.total) || 0,
+        },
+        hard: {
+          solved: Number(platformStats.byDifficulty.hard?.solved) || 0,
+          total: Number(platformStats.byDifficulty.hard?.total) || 0,
+        },
+      };
+      const total = Number(platformStats.totalProblems) || 0;
+      const totalSolved = Number(platformStats.totalSolved) || 0;
+      const ratio = total > 0 ? totalSolved / total : 0;
+      return { counts, totalSolved, total, ratio };
+    }
+
     const counts = {
       easy: { solved: 0, total: 0 },
       medium: { solved: 0, total: 0 },
@@ -37,7 +62,7 @@ export default function ProblemProgressCard({ problems = [], solvedIdSet }) {
     const ratio = total > 0 ? totalSolved / total : 0;
 
     return { counts, totalSolved, total, ratio };
-  }, [problems, solvedIdSet]);
+  }, [problems, solvedIdSet, platformStats]);
 
   return (
     <div className="lp-card relative w-full overflow-hidden rounded-[12px] p-4 sm:w-[344px] sm:p-5">
