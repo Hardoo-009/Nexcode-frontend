@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
 import {
@@ -9,12 +9,14 @@ import {
   Moon,
   ShieldCheck,
   SignOut,
+  Sparkle,
   Sun,
   User,
 } from '@phosphor-icons/react';
 import useTheme from '../../hooks/useTheme';
 import NexcodeLogo from '../brand/NexcodeLogo';
 import Container from '../landing/Container';
+import VerifiedBadge from '../VerifiedBadge';
 
 function getInitials(user) {
   const first = String(user?.firstName || '').trim();
@@ -109,6 +111,11 @@ export default function AppNavbar({
   breadcrumb,
 }) {
   const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+  const isProfilePage = location.pathname === '/profile';
+  const isSettingsPage = location.pathname === '/settings';
+  const isPricingPage = location.pathname === '/pricing';
+  const isAdminPage = location.pathname.startsWith('/admin');
   const prefersReduced = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredItem, setHoveredItem] = useState(null);
@@ -194,10 +201,41 @@ export default function AppNavbar({
         )}
       </div>
 
-      {/* Right Group: Theme Pill + Minimalist User Dropdown */}
+      {/* Right Group: Pricing Link + Theme Pill + Minimalist User Dropdown */}
       <div className="flex shrink-0 items-center gap-2.5">
+        {!compact && !isPricingPage && !user?.isPro && (
+          <Link
+            to="/pricing"
+            className="hidden items-center gap-1.5 rounded-[8px] border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface,var(--color-surface))] px-2.5 py-1.5 font-sans text-xs font-medium text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 hover:border-[var(--lp-border-hover,var(--color-border-hover))] hover:text-[var(--lp-text,var(--color-text))] sm:inline-flex"
+          >
+            <Sparkle
+              size={13}
+              weight="duotone"
+              className="text-[var(--lp-accent,var(--color-accent))]"
+              aria-hidden="true"
+            />
+            <span>Upgrade to Pro</span>
+          </Link>
+        )}
+
         <AppThemePill theme={theme} toggleTheme={toggleTheme} />
 
+        {!user ? (
+          <div className="flex items-center gap-2">
+            <Link
+              to="/login"
+              className="inline-flex h-8.5 items-center rounded-[8px] border border-[var(--lp-border,var(--color-border))] px-3 font-sans text-xs font-medium text-[var(--lp-text,var(--color-text))] hover:border-[var(--lp-border-hover,var(--color-border-hover))]"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/signup"
+              className="inline-flex h-8.5 items-center rounded-[8px] bg-[var(--lp-cta-bg,var(--color-accent))] px-3 font-sans text-xs font-semibold text-[var(--lp-cta-fg,#ffffff)] hover:opacity-90"
+            >
+              Sign up
+            </Link>
+          </div>
+        ) : (
         <div ref={menuContainerRef} className="relative">
           <button
             type="button"
@@ -228,6 +266,7 @@ export default function AppNavbar({
             <span className="hidden max-w-[110px] truncate text-[13.5px] sm:inline">
               {user?.firstName || 'Account'}
             </span>
+            {user?.isPro && <VerifiedBadge size={14} />}
             <CaretDown
               size={13}
               weight="duotone"
@@ -247,8 +286,9 @@ export default function AppNavbar({
             >
               {/* Account Header */}
               <div className="border-b border-[var(--lp-border,var(--color-border))] px-3.5 py-2.5">
-                <div className="truncate text-[13.5px] font-semibold text-[var(--lp-text,var(--color-text))]">
-                  {displayName}
+                <div className="flex items-center gap-1.5 truncate text-[13.5px] font-semibold text-[var(--lp-text,var(--color-text))]">
+                  <span className="truncate">{displayName}</span>
+                  {user?.isPro && <VerifiedBadge size={14} />}
                 </div>
                 {user?.emailId && (
                   <p className="mt-0.5 truncate text-xs text-[var(--lp-text-muted,var(--color-text-muted))]">
@@ -259,57 +299,87 @@ export default function AppNavbar({
 
               {/* Profile & Settings Links */}
               <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
-                <Link
-                  to="/profile"
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  onMouseEnter={() => setHoveredItem('profile')}
-                  onMouseLeave={() => setHoveredItem(null)}
-                  className="group flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
-                    <motion.span
-                      animate={
-                        !prefersReduced && hoveredItem === 'profile'
-                          ? { y: -1, scale: 1.06 }
-                          : { y: 0, scale: 1 }
-                      }
-                      transition={{ duration: 0.16, ease: 'easeOut' }}
-                      className="flex items-center justify-center"
-                    >
-                      <User size={15} weight="duotone" aria-hidden="true" />
-                    </motion.span>
-                  </span>
-                  <span>Profile</span>
-                </Link>
+                {!isProfilePage && (
+                  <Link
+                    to="/profile"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    onMouseEnter={() => setHoveredItem('profile')}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    className="group flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                      <motion.span
+                        animate={
+                          !prefersReduced && hoveredItem === 'profile'
+                            ? { y: -1, scale: 1.06 }
+                            : { y: 0, scale: 1 }
+                        }
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="flex items-center justify-center"
+                      >
+                        <User size={15} weight="duotone" aria-hidden="true" />
+                      </motion.span>
+                    </span>
+                    <span>Profile</span>
+                  </Link>
+                )}
 
-                <Link
-                  to="/settings"
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  onMouseEnter={() => setHoveredItem('settings')}
-                  onMouseLeave={() => setHoveredItem(null)}
-                  className="group mt-0.5 flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
-                    <motion.span
-                      animate={
-                        !prefersReduced && hoveredItem === 'settings'
-                          ? { rotate: 45 }
-                          : { rotate: 0 }
-                      }
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
-                      className="flex items-center justify-center"
-                    >
-                      <GearSix size={15} weight="duotone" aria-hidden="true" />
-                    </motion.span>
-                  </span>
-                  <span>Settings</span>
-                </Link>
+                {!isSettingsPage && (
+                  <Link
+                    to="/settings"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    onMouseEnter={() => setHoveredItem('settings')}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    className="group mt-0.5 flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                      <motion.span
+                        animate={
+                          !prefersReduced && hoveredItem === 'settings'
+                            ? { rotate: 45 }
+                            : { rotate: 0 }
+                        }
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="flex items-center justify-center"
+                      >
+                        <GearSix size={15} weight="duotone" aria-hidden="true" />
+                      </motion.span>
+                    </span>
+                    <span>Settings</span>
+                  </Link>
+                )}
+
+                {!isPricingPage && (
+                  <Link
+                    to="/pricing"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    onMouseEnter={() => setHoveredItem('pricing')}
+                    onMouseLeave={() => setHoveredItem(null)}
+                    className="group mt-0.5 flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[13.5px] font-medium text-[var(--lp-text,var(--color-text))] transition-colors duration-150 ease-out hover:bg-[var(--lp-surface-elevated,var(--color-surface-elevated))]"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--lp-border,var(--color-border))] bg-[var(--lp-surface-well,var(--lp-surface-elevated,var(--color-surface-elevated)))] text-[var(--lp-text-secondary,var(--color-text-muted))] transition-colors duration-150 group-hover:border-[var(--lp-border-hover,var(--color-border-hover))] group-hover:text-[var(--lp-accent,var(--color-accent))]">
+                      <motion.span
+                        animate={
+                          !prefersReduced && hoveredItem === 'pricing'
+                            ? { scale: 1.08 }
+                            : { scale: 1 }
+                        }
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="flex items-center justify-center"
+                      >
+                        <Sparkle size={15} weight="duotone" aria-hidden="true" />
+                      </motion.span>
+                    </span>
+                    <span>{user?.isPro ? 'Nexcode Pro' : 'Upgrade to Pro'}</span>
+                  </Link>
+                )}
               </div>
 
-              {/* Admin Panel Link (admin role only) */}
-              {isAdmin && (
+              {/* Admin Panel Link (admin role only, hidden when already on /admin*) */}
+              {isAdmin && !isAdminPage && (
                 <div className="border-b border-[var(--lp-border,var(--color-border))] p-1.5">
                   <Link
                     to="/admin"
@@ -374,6 +444,7 @@ export default function AppNavbar({
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );

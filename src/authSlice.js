@@ -121,6 +121,13 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
       }
     },
+    updateProStatus: (state, action) => {
+      if (state.user && action.payload && typeof action.payload === 'object') {
+        state.user.isPro = Boolean(action.payload.isPro);
+        state.user.proPlan = action.payload.proPlan ?? null;
+        state.user.proExpiresAt = action.payload.proExpiresAt ?? null;
+      }
+    },
     updateUserProfile: (state, action) => {
       if (state.user && action.payload && typeof action.payload === 'object') {
         const definedEntries = Object.fromEntries(
@@ -249,6 +256,7 @@ export const {
   updateUserAvatar,
   updateUserProfile,
   setUser,
+  updateProStatus,
   clearAuthState,
 } = authSlice.actions;
 

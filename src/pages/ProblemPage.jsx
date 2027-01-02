@@ -3,11 +3,15 @@ import { motion, MotionConfig } from 'motion/react';
 import { toast } from 'sonner';
 import {
   ArrowCounterClockwise,
+  CaretDown,
+  Check,
   CircleNotch,
   ClockCounterClockwise,
   CodeBlock,
   FileText,
   FilmStrip,
+  Lock,
+  Palette,
   PaperPlaneRight,
   Play,
   PlayCircle,
@@ -17,7 +21,7 @@ import {
 } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
 import ChatAi from '../components/chatAi';
@@ -31,6 +35,14 @@ import SubmissionHistory from '../components/SubmissionHistory';
 import useEditorPreferences from '../hooks/useEditorPreferences';
 import useTheme from '../hooks/useTheme';
 import axiosClient, { formatRetryCountdown } from '../utils/axiosClient';
+import {
+  getEditorThemeForMode,
+  getProThemesForMode,
+  getStoredEditorTheme,
+  getThemeMetaById,
+  registerProEditorThemes,
+  setStoredEditorTheme,
+} from '../utils/editorThemes';
 import { socket } from '../utils/socketClient';
 import TopicIcon from '../utils/topicIcons';
 import '../components/problem/workspaceTheme.css';
@@ -88,8 +100,11 @@ const EDITOR_LANGUAGES = [
 
 const ProblemPage = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useSelector((state) => state.auth);
   const { theme } = useTheme();
+  const isPro = Boolean(user?.isPro);
   const { prefs: editorPrefs } = useEditorPreferences();
   const [problem, setProblem] = useState(null);
   const [selectedLanguage, setSelectedLanguage] = useState(() => {
@@ -110,6 +125,18 @@ const ProblemPage = () => {
   const [submissionsRefreshKey, setSubmissionsRefreshKey] = useState(0);
   const [executionStage, setExecutionStage] = useState(null);
   const [socketConnected, setSocketConnected] = useState(() => socket.connected);
+  const [darkThemePref, setDarkThemePref] = useState(() =>
+    getStoredEditorTheme('dark'),
+  );
+  const [lightThemePref, setLightThemePref] = useState(() =>
+    getStoredEditorTheme('light'),
+  );
+  const [codeReview, setCodeReview] = useState(null);
+  const [loadingCodeReview, setLoadingCodeReview] = useState(false);
+  const [edgeCases, setEdgeCases] = useState(null);
+  const [loadingEdgeCases, setLoadingEdgeCases] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef(null);
   const editorRef = useRef(null);
   const editorWrapperRef = useRef(null);
   const selectedLanguageRef = useRef(selectedLanguage);
@@ -118,6 +145,12 @@ const ProblemPage = () => {
   const fallbackStartTimerRef = useRef(null);
   const fallbackPollIntervalRef = useRef(null);
   let { problemId } = useParams();
+  const [prevProblemId, setPrevProblemId] = useState(problemId);
+  if (prevProblemId !== problemId) {
+    setPrevProblemId(problemId);
+    setCodeReview(null);
+    setEdgeCases(null);
+  }
 
   useEffect(() => {
     selectedLanguageRef.current = selectedLanguage;
@@ -246,6 +279,67 @@ const ProblemPage = () => {
     toast('Editor reset to starter code');
   };
 
+  useEffect(() => {
+    if (!themeMenuOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setThemeMenuOpen(false);
+    };
+    const handleClickOutside = (event) => {
+      if (
+        themeMenuRef.current &&
+        !themeMenuRef.current.contains(event.target)
+      ) {
+        setThemeMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [themeMenuOpen]);
+
+  const activeMode = theme === 'light' ? 'light' : 'dark';
+  const modeThemes = getProThemesForMode(activeMode);
+  const activeThemePref = activeMode === 'light' ? lightThemePref : darkThemePref;
+
+  const handleEditorThemeChange = (nextTheme) => {
+    setThemeMenuOpen(false);
+    if (nextTheme !== 'default' && !isPro) {
+      toast('Exclusive editor themes are included in Nexcode Pro.', {
+        action: {
+          label: 'Upgrade',
+          onClick: () =>
+            navigate('/pricing', {
+              state: {
+                from: location.pathname,
+                fromLabel: problem?.title || 'Problem',
+              },
+            }),
+        },
+      });
+      return;
+    }
+    if (activeMode === 'light') {
+      setLightThemePref(nextTheme);
+    } else {
+      setDarkThemePref(nextTheme);
+    }
+    setStoredEditorTheme(activeMode, nextTheme);
+  };
+
+  const activeThemeMeta = isPro
+    ? getThemeMetaById(activeMode, activeThemePref)
+    : null;
+  const activeThemeLabel = activeThemeMeta?.label || 'Default';
+
+  const resolvedMonacoTheme = getEditorThemeForMode(
+    activeMode,
+    isPro,
+    activeThemePref,
+  );
+
   const handleEditorBeforeMount = (monaco) => {
     monaco.editor.defineTheme('nexcode-crisp-light', {
       base: 'vs',
@@ -297,6 +391,8 @@ const ProblemPage = () => {
         'editorCursor.foreground': '#d4c5a3',
       },
     });
+
+    registerProEditorThemes(monaco);
   };
 
   const handleEditorDidMount = (editor) => {
@@ -492,6 +588,7 @@ const ProblemPage = () => {
             ? {
                 ...prev,
                 jobId: response.data?.jobId,
+                isPriority: Boolean(response.data?.isPriority),
                 message: response.data?.message || prev.message,
               }
             : prev,
@@ -538,6 +635,7 @@ const ProblemPage = () => {
     clearAllJobTimers();
     setSubmitting(true);
     setSubmitResult(null);
+    setCodeReview(null);
     setActiveRightTab('result');
     activeJobRef.current = {
       type: 'submit',
@@ -574,6 +672,7 @@ const ProblemPage = () => {
                 ...prev,
                 jobId,
                 submissionId,
+                isPriority: Boolean(response.data?.isPriority),
                 message: response.data?.message || prev.message,
               }
             : prev,
@@ -624,6 +723,71 @@ const ProblemPage = () => {
           serverMsg ||
           'Unable to submit code. Check your connection and try again.',
       });
+    }
+  };
+
+  const handleRunCodeReview = async () => {
+    if (loadingCodeReview) return;
+    setLoadingCodeReview(true);
+    try {
+      const { data } = await axiosClient.post('/ai/code-review', {
+        problemId,
+        code,
+        language: selectedLanguage,
+      });
+      setCodeReview(data);
+    } catch (error) {
+      if (
+        error?.response?.status === 403 &&
+        error?.response?.data?.code === 'PRO_REQUIRED'
+      ) {
+        toast.info(
+          error.response?.data?.message ||
+            'AI Code Audit requires Nexcode Pro.',
+        );
+        navigate('/pricing');
+      } else if (
+        error?.response?.status !== 401 &&
+        error?.response?.status !== 429
+      ) {
+        toast.error(
+          error?.response?.data?.message || 'Unable to run AI Code Audit.',
+        );
+      }
+    } finally {
+      setLoadingCodeReview(false);
+    }
+  };
+
+  const handleGenerateEdgeCases = async () => {
+    if (loadingEdgeCases) return;
+    setLoadingEdgeCases(true);
+    try {
+      const { data } = await axiosClient.post('/ai/edge-cases', {
+        problemId,
+      });
+      setEdgeCases(Array.isArray(data?.edgeCases) ? data.edgeCases : []);
+    } catch (error) {
+      if (
+        error?.response?.status === 403 &&
+        error?.response?.data?.code === 'PRO_REQUIRED'
+      ) {
+        toast.info(
+          error.response?.data?.message ||
+            'AI Edge-Case Generator requires Nexcode Pro.',
+        );
+        navigate('/pricing');
+      } else if (
+        error?.response?.status !== 401 &&
+        error?.response?.status !== 429
+      ) {
+        toast.error(
+          error?.response?.data?.message ||
+            'Unable to generate edge cases right now.',
+        );
+      }
+    } finally {
+      setLoadingEdgeCases(false);
     }
   };
 
@@ -1110,6 +1274,101 @@ const ProblemPage = () => {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
+                    <div ref={themeMenuRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setThemeMenuOpen((prev) => !prev)}
+                        aria-haspopup="listbox"
+                        aria-expanded={themeMenuOpen}
+                        aria-label="Select editor theme"
+                        className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2 font-sans text-[11px] font-medium text-[var(--lp-text-secondary)] transition-colors hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]"
+                      >
+                        <Palette
+                          size={13}
+                          weight="duotone"
+                          className="text-[var(--lp-accent)]"
+                          aria-hidden="true"
+                        />
+                        <span className="hidden sm:inline">
+                          {activeThemeLabel}
+                        </span>
+                        <CaretDown
+                          size={11}
+                          weight="duotone"
+                          className={`transition-transform duration-150 ${
+                            themeMenuOpen ? 'rotate-180' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {themeMenuOpen && (
+                        <div
+                          role="listbox"
+                          aria-label="Editor themes"
+                          className="absolute right-0 z-50 mt-1.5 w-48 overflow-hidden rounded-[9px] border border-[var(--lp-border)] bg-[var(--lp-surface)] p-1 shadow-xl"
+                        >
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={!activeThemeMeta}
+                            onClick={() => handleEditorThemeChange('default')}
+                            className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left font-sans text-xs text-[var(--lp-text)] transition-colors hover:bg-[var(--lp-surface-elevated)]"
+                          >
+                            <span className="flex items-center gap-2">
+                              <span
+                                aria-hidden="true"
+                                className="h-3 w-3 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-well)]"
+                              />
+                              <span>Default</span>
+                            </span>
+                            {!activeThemeMeta && (
+                              <Check
+                                size={12}
+                                weight="bold"
+                                className="text-[var(--lp-accent)]"
+                              />
+                            )}
+                          </button>
+
+                          {modeThemes.map((t) => {
+                            const selected = activeThemeMeta?.id === t.id;
+                            return (
+                              <button
+                                key={t.id}
+                                type="button"
+                                role="option"
+                                aria-selected={selected}
+                                onClick={() => handleEditorThemeChange(t.id)}
+                                className="mt-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left font-sans text-xs text-[var(--lp-text)] transition-colors hover:bg-[var(--lp-surface-elevated)]"
+                              >
+                                <span className="flex items-center gap-2 truncate">
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-3 w-3 shrink-0 rounded-full border border-[var(--lp-border)]"
+                                    style={{ backgroundColor: t.swatch }}
+                                  />
+                                  <span className="truncate">{t.label}</span>
+                                </span>
+                                {selected ? (
+                                  <Check
+                                    size={12}
+                                    weight="bold"
+                                    className="shrink-0 text-[var(--lp-accent)]"
+                                  />
+                                ) : !isPro ? (
+                                  <Lock
+                                    size={12}
+                                    weight="duotone"
+                                    className="shrink-0 text-[var(--lp-text-muted)]"
+                                  />
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                     <span className="hidden whitespace-nowrap font-sans text-[11px] font-medium text-[var(--lp-text-muted)] sm:inline">
                       Judge0 CE
                     </span>
@@ -1160,11 +1419,7 @@ const ProblemPage = () => {
                           <div className="nx-skeleton h-4 w-2/5 rounded-[6px]" />
                         </div>
                       }
-                      theme={
-                        theme === 'light'
-                          ? 'nexcode-crisp-light'
-                          : 'nexcode-warm-stone'
-                      }
+                      theme={resolvedMonacoTheme}
                       options={{
                         fontFamily:
                           "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
@@ -1203,6 +1458,14 @@ const ProblemPage = () => {
                   running={running}
                   executionStage={executionStage}
                   isSocketConnected={socketConnected}
+                  isPro={isPro}
+                  edgeCases={edgeCases}
+                  loadingEdgeCases={loadingEdgeCases}
+                  onGenerateEdgeCases={handleGenerateEdgeCases}
+                  pricingState={{
+                    from: location.pathname,
+                    fromLabel: problem?.title || 'Problem',
+                  }}
                 />
               )}
 
@@ -1212,6 +1475,14 @@ const ProblemPage = () => {
                   submitting={submitting}
                   executionStage={executionStage}
                   isSocketConnected={socketConnected}
+                  isPro={isPro}
+                  codeReview={codeReview}
+                  loadingCodeReview={loadingCodeReview}
+                  onRunCodeReview={handleRunCodeReview}
+                  pricingState={{
+                    from: location.pathname,
+                    fromLabel: problem?.title || 'Problem',
+                  }}
                   onViewSubmissions={() => {
                     setActiveLeftTab('submissions');
                     setMobilePane('problem');

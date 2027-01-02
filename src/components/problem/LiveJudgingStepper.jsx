@@ -1,4 +1,4 @@
-import { CheckCircle, Clock, Cpu } from '@phosphor-icons/react';
+import { CheckCircle, Clock, Cpu, Lightning } from '@phosphor-icons/react';
 
 const STEPS = [
   { id: 'queued', label: 'Queued', icon: Clock },
@@ -10,6 +10,7 @@ export default function LiveJudgingStepper({
   stage = 'queued',
   message = 'Queued for execution...',
   isConnected = true,
+  isPriority = false,
 }) {
   const isJudging = stage === 'judging';
 
@@ -17,10 +18,18 @@ export default function LiveJudgingStepper({
     <div className="flex flex-1 flex-col items-center justify-center p-5 md:p-6">
       <div className="w-full max-w-[440px] rounded-[12px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] p-5">
         {/* Header + Live Socket Badge */}
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-text-muted)]">
-            Execution Pipeline
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--lp-text-muted)]">
+              Execution Pipeline
+            </span>
+            {isPriority && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lp-accent)]/35 bg-[var(--lp-accent)]/12 px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--lp-accent)]">
+                <Lightning size={11} weight="duotone" aria-hidden="true" />
+                <span>Lightning Judge · Priority Lane</span>
+              </span>
+            )}
+          </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface)] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--lp-text-secondary)]">
             <span

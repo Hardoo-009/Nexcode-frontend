@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/react';
 import { updateUserAvatar } from '../../authSlice';
 import axiosClient from '../../utils/axiosClient';
+import VerifiedBadge from '../VerifiedBadge';
 
 function isSafeHttpUrl(url) {
   const s = String(url || '').trim();
@@ -202,6 +203,24 @@ export default function ProfileIdentityHero({
               <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-[var(--lp-text)]">
                 {fullName}
               </h1>
+
+              {user?.isPro && (
+                <>
+                  <VerifiedBadge size={19} />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#38bdf8]/30 bg-[#38bdf8]/10 px-2.5 py-0.5 font-sans text-[11px] font-medium text-[#38bdf8]">
+                    <span>Pro</span>
+                    {user?.proExpiresAt && (
+                      <span className="font-mono text-[10.5px] opacity-85">
+                        · until{' '}
+                        {new Date(user.proExpiresAt).toLocaleDateString(
+                          'en-US',
+                          { month: 'short', day: 'numeric', year: 'numeric' },
+                        )}
+                      </span>
+                    )}
+                  </span>
+                </>
+              )}
 
               {user?.role === 'admin' && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lp-border)] bg-[var(--lp-surface-elevated)] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[var(--lp-accent)]">

@@ -1,12 +1,23 @@
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import {
   ArrowCounterClockwise,
   Check,
+  Lock,
   Moon,
+  Palette,
   Sun,
 } from '@phosphor-icons/react';
 import useEditorPreferences from '../../hooks/useEditorPreferences';
 import useTheme from '../../hooks/useTheme';
+import {
+  getProThemesForMode,
+  getStoredEditorTheme,
+  getThemeMetaById,
+  setStoredEditorTheme,
+} from '../../utils/editorThemes';
 
 const LANGUAGES = [
   { id: 'cpp', label: 'C++' },
@@ -104,8 +115,43 @@ function ToggleSwitch({ id, checked, onChange, label, description }) {
 }
 
 export default function SettingsEditorTab() {
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
+  const isPro = Boolean(user?.isPro);
   const { prefs, updatePref, resetPrefs } = useEditorPreferences();
   const { theme, toggleTheme } = useTheme();
+
+  const [darkThemePref, setDarkThemePref] = useState(() =>
+    getStoredEditorTheme('dark'),
+  );
+  const [lightThemePref, setLightThemePref] = useState(() =>
+    getStoredEditorTheme('light'),
+  );
+
+  const activeMode = theme === 'light' ? 'light' : 'dark';
+  const modeThemes = getProThemesForMode(activeMode);
+  const activeThemePref = activeMode === 'light' ? lightThemePref : darkThemePref;
+  const activeThemeMeta = isPro
+    ? getThemeMetaById(activeMode, activeThemePref)
+    : null;
+
+  const handleSelectColorTheme = (nextId) => {
+    if (nextId !== 'default' && !isPro) {
+      toast('Exclusive editor themes are included in Nexcode Pro.', {
+        action: {
+          label: 'Upgrade',
+          onClick: () => navigate('/pricing'),
+        },
+      });
+      return;
+    }
+    if (activeMode === 'light') {
+      setLightThemePref(nextId);
+    } else {
+      setDarkThemePref(nextId);
+    }
+    setStoredEditorTheme(activeMode, nextId);
+  };
 
   const previewCode = buildPreviewSnippet(prefs.defaultLanguage, prefs.tabSize);
 
@@ -259,6 +305,92 @@ export default function SettingsEditorTab() {
             />
           </div>
 
+          {/* Editor Color Theme (Mode-Specific) */}
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[var(--lp-text-secondary)]">
+                <Palette size={14} weight="duotone" aria-hidden="true" />
+                <span>
+                  Editor Color Theme ({activeMode === 'light' ? 'Light' : 'Dark'})
+                </span>
+              </span>
+              <span className="font-mono text-[11px] text-[var(--lp-text-muted)]">
+                {activeThemeMeta ? activeThemeMeta.label : 'Default'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button
+                type="button"
+                aria-pressed={!activeThemeMeta}
+                onClick={() => handleSelectColorTheme('default')}
+                className={`flex cursor-pointer items-center justify-between gap-2 rounded-[8px] border px-3 py-2 text-left font-sans text-xs font-medium transition-colors ${
+                  !activeThemeMeta
+                    ? 'border-[var(--lp-accent)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text)]'
+                    : 'border-[var(--lp-border)] bg-[var(--lp-surface-input)] text-[var(--lp-text-secondary)] hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]'
+                }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 rounded-full border border-[var(--lp-border)]"
+                    style={{
+                      backgroundColor:
+                        activeMode === 'light' ? '#ffffff' : '#1c1a18',
+                    }}
+                  />
+                  <span className="truncate">Default</span>
+                </span>
+                {!activeThemeMeta && (
+                  <Check
+                    size={12}
+                    weight="bold"
+                    className="shrink-0 text-[var(--lp-accent)]"
+                  />
+                )}
+              </button>
+
+              {modeThemes.map((t) => {
+                const active = activeThemeMeta?.id === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectColorTheme(t.id)}
+                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-[8px] border px-3 py-2 text-left font-sans text-xs font-medium transition-colors ${
+                      active
+                        ? 'border-[var(--lp-accent)] bg-[var(--lp-surface-elevated)] text-[var(--lp-text)]'
+                        : 'border-[var(--lp-border)] bg-[var(--lp-surface-input)] text-[var(--lp-text-secondary)] hover:border-[var(--lp-border-hover)] hover:text-[var(--lp-text)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <span
+                        aria-hidden="true"
+                        className="h-3 w-3 shrink-0 rounded-full border border-[var(--lp-border)]"
+                        style={{ backgroundColor: t.swatch }}
+                      />
+                      <span className="truncate">{t.label}</span>
+                    </span>
+                    {active ? (
+                      <Check
+                        size={12}
+                        weight="bold"
+                        className="shrink-0 text-[var(--lp-accent)]"
+                      />
+                    ) : !isPro ? (
+                      <Lock
+                        size={12}
+                        weight="duotone"
+                        className="shrink-0 text-[var(--lp-text-muted)]"
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Live Code Preview */}
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -271,13 +403,24 @@ export default function SettingsEditorTab() {
               </span>
             </div>
 
-            <div className="ws-scroll overflow-x-auto rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-4">
+            <div
+              style={
+                activeThemeMeta
+                  ? {
+                      backgroundColor: activeThemeMeta.swatch,
+                      borderColor: activeThemeMeta.accent,
+                    }
+                  : undefined
+              }
+              className="ws-scroll overflow-x-auto rounded-[10px] border border-[var(--lp-border)] bg-[var(--lp-surface-input)] p-4 transition-colors"
+            >
               <pre
                 style={{
                   fontFamily:
                     "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
                   fontSize: `${prefs.fontSize}px`,
                   lineHeight: 1.6,
+                  ...(activeThemeMeta ? { color: activeThemeMeta.fg } : {}),
                 }}
                 className={`m-0 font-mono text-[var(--lp-text)] ${
                   prefs.wordWrap === 'on'

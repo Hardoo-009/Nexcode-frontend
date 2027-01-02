@@ -1,10 +1,18 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { MotionConfig } from 'motion/react';
-import { Bell, ShieldCheck, SlidersHorizontal, User } from '@phosphor-icons/react';
+import {
+  Bell,
+  Receipt,
+  ShieldCheck,
+  SlidersHorizontal,
+  User,
+} from '@phosphor-icons/react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser } from '../authSlice';
 import AppNavbar from '../components/app/AppNavbar';
 import Container from '../components/landing/Container';
+import SettingsBillingTab from '../components/settings/SettingsBillingTab';
 import SettingsEditorTab from '../components/settings/SettingsEditorTab';
 import SettingsNotificationsTab from '../components/settings/SettingsNotificationsTab';
 import SettingsProfileTab from '../components/settings/SettingsProfileTab';
@@ -16,14 +24,19 @@ const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'editor', label: 'Editor & Appearance', icon: SlidersHorizontal },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'billing', label: 'Billing', icon: Receipt },
   { id: 'security', label: 'Security', icon: ShieldCheck },
 ];
 
 export default function SettingsPage() {
   useTheme();
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
   const { user } = useSelector((state) => state.auth);
-  const [activeTab, setActiveTab] = useState('profile');
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(
+    TABS.some((t) => t.id === initialTab) ? initialTab : 'profile',
+  );
 
   const handleLogout = () => {
     dispatch(logoutUser());
@@ -109,6 +122,7 @@ export default function SettingsPage() {
               {activeTab === 'profile' && <SettingsProfileTab user={user} />}
               {activeTab === 'editor' && <SettingsEditorTab />}
               {activeTab === 'notifications' && <SettingsNotificationsTab />}
+              {activeTab === 'billing' && <SettingsBillingTab />}
               {activeTab === 'security' && <SettingsSecurityTab />}
             </div>
           </div>

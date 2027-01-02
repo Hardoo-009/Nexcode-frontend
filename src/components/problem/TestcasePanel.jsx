@@ -1,5 +1,15 @@
-import { CheckCircle, XCircle } from '@phosphor-icons/react';
+import {
+  Check,
+  CheckCircle,
+  CircleNotch,
+  Copy,
+  Lock,
+  Sparkle,
+  XCircle,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
+import { Link } from 'react-router';
+import { toast } from 'sonner';
 import { formatMemory, formatRuntime } from '../../utils/formatMetrics';
 import LiveJudgingStepper from './LiveJudgingStepper';
 
@@ -9,8 +19,15 @@ export default function TestcasePanel({
   running,
   executionStage,
   isSocketConnected = true,
+  isPro = false,
+  edgeCases = null,
+  loadingEdgeCases = false,
+  onGenerateEdgeCases,
+  pricingState,
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showProHint, setShowProHint] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
 
   if (running) {
     return (
@@ -20,9 +37,24 @@ export default function TestcasePanel({
           executionStage?.message || 'Running visible test cases on Judge0 CE...'
         }
         isConnected={isSocketConnected}
+        isPriority={Boolean(executionStage?.isPriority)}
       />
     );
   }
+
+  const handleCopyText = async (text, key) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      toast.success('Copied to clipboard');
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? '' : prev));
+      }, 1500);
+    } catch {
+      toast.error('Copy failed');
+    }
+  };
 
   if (runResult && !runResult.testCases && runResult.error) {
     return (
@@ -214,6 +246,153 @@ export default function TestcasePanel({
           )}
         </>
       )}
+
+      {/* AI Edge-Case Generator Section */}
+      <div className="mt-6 border-t border-[var(--lp-border)] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Sparkle
+              size={14}
+              weight="duotone"
+              className="text-[var(--lp-accent)]"
+              aria-hidden="true"
+            />
+            <span className="font-sans text-xs font-semibold text-[var(--lp-text)]">
+              AI Edge-Case Generator
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled={loadingEdgeCases}
+            onClick={() => {
+              if (!isPro) {
+                setShowProHint((prev) => !prev);
+                return;
+              }
+              onGenerateEdgeCases?.();
+            }}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-2.5 font-sans text-xs font-medium text-[var(--lp-text)] transition-colors hover:border-[var(--lp-border-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loadingEdgeCases ? (
+              <>
+                <CircleNotch
+                  size={13}
+                  weight="bold"
+                  className="animate-spin text-[var(--lp-accent)]"
+                  aria-hidden="true"
+                />
+                <span>Generating...</span>
+              </>
+            ) : !isPro ? (
+              <>
+                <Lock
+                  size={13}
+                  weight="duotone"
+                  className="text-[var(--lp-text-muted)]"
+                  aria-hidden="true"
+                />
+                <span>Generate Edge Cases</span>
+              </>
+            ) : (
+              <>
+                <Sparkle
+                  size={13}
+                  weight="duotone"
+                  className="text-[var(--lp-accent)]"
+                  aria-hidden="true"
+                />
+                <span>Generate Edge Cases</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {!isPro && showProHint && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--lp-border)] bg-[var(--lp-surface-well)] px-3.5 py-2.5 text-xs">
+            <span className="text-[var(--lp-text-secondary)]">
+              AI Edge-Case Generation is included in Nexcode Pro.
+            </span>
+            <Link
+              to="/pricing"
+              state={pricingState}
+              className="font-semibold text-[var(--lp-accent)] hover:underline"
+            >
+              Upgrade to Pro
+            </Link>
+          </div>
+        )}
+
+        {Array.isArray(edgeCases) && edgeCases.length > 0 && (
+          <div className="mt-3 space-y-2.5">
+            {edgeCases.slice(0, 3).map((ec, idx) => (
+              <div
+                key={idx}
+                className="rounded-[9px] border border-[var(--lp-border-well)] bg-[var(--lp-surface-well)] p-3.5"
+              >
+                <p className="font-sans text-xs font-semibold text-[var(--lp-text)]">
+                  {ec.title}
+                </p>
+                {ec.whyItMatters && (
+                  <p className="mt-1 font-sans text-[11.5px] leading-relaxed text-[var(--lp-text-secondary)]">
+                    {ec.whyItMatters}
+                  </p>
+                )}
+
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] p-2.5">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase text-[var(--lp-text-muted)]">
+                        Input
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(ec.input, `in-${idx}`)}
+                        className="cursor-pointer text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+                        aria-label="Copy edge case input"
+                      >
+                        {copiedKey === `in-${idx}` ? (
+                          <Check size={12} weight="bold" className="text-[var(--lp-success)]" />
+                        ) : (
+                          <Copy size={12} weight="duotone" />
+                        )}
+                      </button>
+                    </div>
+                    <pre className="m-0 overflow-x-auto font-mono text-[11.5px] text-[var(--lp-text)] whitespace-pre-wrap break-words">
+                      {ec.input}
+                    </pre>
+                  </div>
+
+                  <div className="rounded-[7px] border border-[var(--lp-border)] bg-[var(--lp-surface)] p-2.5">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase text-[var(--lp-text-muted)]">
+                        Expected
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyText(ec.expectedOutput, `out-${idx}`)
+                        }
+                        className="cursor-pointer text-[var(--lp-text-muted)] hover:text-[var(--lp-text)]"
+                        aria-label="Copy expected output"
+                      >
+                        {copiedKey === `out-${idx}` ? (
+                          <Check size={12} weight="bold" className="text-[var(--lp-success)]" />
+                        ) : (
+                          <Copy size={12} weight="duotone" />
+                        )}
+                      </button>
+                    </div>
+                    <pre className="m-0 overflow-x-auto font-mono text-[11.5px] text-[var(--lp-text)] whitespace-pre-wrap break-words">
+                      {ec.expectedOutput}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

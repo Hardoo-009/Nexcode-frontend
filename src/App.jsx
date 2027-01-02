@@ -25,6 +25,7 @@ import AdminUpdateList from './components/AdminUpdateList';
 import AdminVideo from './components/AdminVideo';
 import AdminUpload from './components/AdminUpload';
 import AdminManageAdmins from './pages/AdminManageAdmins';
+import Pricing from './pages/Pricing';
 function App() {
   const dispatch = useDispatch();
   const location = useLocation();
@@ -93,6 +94,7 @@ function App() {
       />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route
           path="/problems"
           element={
